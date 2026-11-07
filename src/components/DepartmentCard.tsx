@@ -10,27 +10,29 @@ export function DepartmentCard({
 }) {
   return (
     <article
-      className="animate-fade-up group flex flex-col overflow-hidden rounded-[var(--radius)] border border-border-soft bg-surface transition duration-300 hover:border-gold/40 hover:shadow-[0_8px_40px_rgba(232,185,35,0.08)]"
+      className="card-surface animate-fade-up group flex flex-col"
       style={{ animationDelay: `${index * 80}ms` }}
     >
-      <Link href={department.href} className="relative block aspect-[16/10]">
+      <Link href={department.href} className="card-media relative block aspect-[16/10] overflow-hidden">
         <div
-          className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.03]"
+          className="absolute inset-0"
           style={{
             background: `
-              radial-gradient(circle at 60% 40%, ${department.accent}88, transparent 50%),
-              linear-gradient(145deg, #1a120c, #080808 70%)
+              radial-gradient(circle at 62% 38%, ${department.accent}99, transparent 52%),
+              radial-gradient(circle at 20% 80%, rgba(0,0,0,0.55), transparent 45%),
+              linear-gradient(145deg, #1c130c, #070707 72%)
             `,
           }}
         />
-        <div className="absolute inset-0 bg-[repeating-linear-gradient(120deg,transparent,transparent_14px,rgba(232,185,35,0.03)_14px,rgba(232,185,35,0.03)_28px)]" />
+        <div className="absolute inset-0 bg-[repeating-linear-gradient(120deg,transparent,transparent_14px,rgba(232,185,35,0.035)_14px,rgba(232,185,35,0.035)_28px)]" />
+        <div className="product-photo-sheen" />
         {department.ageRestricted && (
           <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border-2 border-gold bg-black/70 text-xs font-bold text-gold">
             18+
           </span>
         )}
-        <div className="absolute inset-0 flex items-end p-4">
-          <span className="font-display text-lg font-bold tracking-wide text-white drop-shadow-md md:text-xl">
+        <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/70 via-black/10 to-transparent p-4">
+          <span className="font-display text-lg font-bold tracking-tight text-white drop-shadow-md md:text-xl">
             {department.title}
           </span>
         </div>

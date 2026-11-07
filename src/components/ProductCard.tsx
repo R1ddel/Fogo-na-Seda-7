@@ -18,27 +18,32 @@ export function ProductCard({
 
   if (variant === "highlight" || variant === "menu") {
     return (
-      <article className="group relative flex flex-col overflow-hidden rounded-[var(--radius)] border border-border-soft bg-surface transition-transform duration-300 hover:-translate-y-0.5">
-        <Link href={`/produto/${product.id}`} className="relative block aspect-[4/3]">
+      <article className="card-surface group relative flex flex-col">
+        <Link
+          href={`/produto/${product.id}`}
+          className="card-media relative block aspect-[4/3] overflow-hidden"
+        >
           <ProductPhoto product={product} className="h-full w-full" />
           <button
             type="button"
             aria-label="Favoritar"
-            className="absolute right-2 top-2 rounded-full bg-black/50 p-1.5 text-white/70 backdrop-blur-sm transition hover:text-gold"
+            className="absolute right-2 top-2 rounded-full bg-black/55 p-1.5 text-white/70 backdrop-blur-sm transition hover:text-gold"
             onClick={(e) => e.preventDefault()}
           >
             <HeartIcon />
           </button>
         </Link>
-        <div className="flex flex-1 items-end justify-between gap-2 p-3">
+        <div className="flex flex-1 items-end justify-between gap-2 p-3.5">
           <div className="min-w-0">
             <Link
               href={`/produto/${product.id}`}
-              className="block truncate text-sm font-semibold text-ink hover:text-gold"
+              className="block truncate font-display text-sm font-semibold tracking-tight text-ink transition-colors hover:text-gold"
             >
               {product.name}
             </Link>
-            <p className="mt-0.5 font-bold text-gold">{formatBRL(product.price)}</p>
+            <p className="mt-1 text-sm font-bold tabular-nums text-gold">
+              {formatBRL(product.price)}
+            </p>
           </div>
           <button
             type="button"
@@ -55,35 +60,40 @@ export function ProductCard({
 
   if (variant === "perfume") {
     return (
-      <article className="flex flex-col overflow-hidden rounded-[var(--radius)] border border-border-soft bg-surface">
-        <Link href={`/produto/${product.id}`} className="relative block aspect-square">
+      <article className="card-surface group flex flex-col">
+        <Link
+          href={`/produto/${product.id}`}
+          className="card-media relative block aspect-square overflow-hidden"
+        >
           <ProductPhoto product={product} className="h-full w-full" />
           <button
             type="button"
             aria-label="Favoritar"
-            className="absolute right-2 top-2 rounded-full bg-black/50 p-1.5 text-white/70"
+            className="absolute right-2 top-2 rounded-full bg-black/55 p-1.5 text-white/70 backdrop-blur-sm transition hover:text-gold"
             onClick={(e) => e.preventDefault()}
           >
             <HeartIcon />
           </button>
         </Link>
-        <div className="flex flex-1 flex-col gap-2 p-3">
+        <div className="flex flex-1 flex-col gap-2 p-3.5">
           <div>
             <Link
               href={`/produto/${product.id}`}
-              className="block text-sm font-semibold leading-snug text-ink hover:text-gold"
+              className="block font-display text-sm font-semibold leading-snug tracking-tight text-ink transition-colors hover:text-gold"
             >
               {product.name}
             </Link>
             {product.scent && (
               <p className="mt-0.5 text-xs text-muted">{product.scent}</p>
             )}
-            <p className="mt-1 font-bold text-gold">{formatBRL(product.price)}</p>
+            <p className="mt-1.5 text-sm font-bold tabular-nums text-gold">
+              {formatBRL(product.price)}
+            </p>
           </div>
           <button
             type="button"
             onClick={() => addItem(product.id, 1)}
-            className="mt-auto w-full rounded-[var(--radius-sm)] bg-gold py-2 text-center text-xs font-bold text-black transition hover:bg-gold-bright"
+            className="mt-auto w-full rounded-[var(--radius-sm)] bg-gold py-2.5 text-center text-xs font-bold tracking-wide text-black transition hover:bg-gold-bright"
           >
             Adicionar ›
           </button>
@@ -93,13 +103,16 @@ export function ProductCard({
   }
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-[var(--radius)] border border-border-soft bg-surface">
-      <Link href={`/produto/${product.id}`} className="relative block aspect-square">
+    <article className="card-surface group flex flex-col">
+      <Link
+        href={`/produto/${product.id}`}
+        className="card-media relative block aspect-square overflow-hidden"
+      >
         <ProductPhoto product={product} className="h-full w-full" />
         <button
           type="button"
           aria-label="Favoritar"
-          className="absolute right-2 top-2 rounded-full bg-black/50 p-1.5 text-white/70"
+          className="absolute right-2 top-2 rounded-full bg-black/55 p-1.5 text-white/70 backdrop-blur-sm transition hover:text-gold"
           onClick={(e) => e.preventDefault()}
         >
           <HeartIcon />
@@ -110,19 +123,21 @@ export function ProductCard({
           </span>
         )}
       </Link>
-      <div className="flex flex-1 flex-col gap-2 p-3">
+      <div className="flex flex-1 flex-col gap-2 p-3.5">
         <div>
           <Link
             href={`/produto/${product.id}`}
-            className="block text-sm font-semibold leading-snug text-ink hover:text-gold"
+            className="block font-display text-sm font-semibold leading-snug tracking-tight text-ink transition-colors hover:text-gold"
           >
             {product.name}
           </Link>
-          <p className="mt-1 font-bold text-gold">{formatBRL(product.price)}</p>
+          <p className="mt-1.5 text-sm font-bold tabular-nums text-gold">
+            {formatBRL(product.price)}
+          </p>
         </div>
         <Link
           href={`/produto/${product.id}`}
-          className="mt-auto block w-full rounded-[var(--radius-sm)] bg-gold py-2 text-center text-xs font-bold text-black transition hover:bg-gold-bright"
+          className="mt-auto block w-full rounded-[var(--radius-sm)] bg-gold py-2.5 text-center text-xs font-bold tracking-wide text-black transition hover:bg-gold-bright"
         >
           Ver detalhes ›
         </Link>
