@@ -313,6 +313,17 @@ export const Icons = {
       <path d="M11 6.5h2" />
     </Icon>
   ),
+  phone: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M7.5 4.5h3.2l1 3.2-1.8 1.2a11 11 0 0 0 5.2 5.2l1.2-1.8 3.2 1v3.1a1.5 1.5 0 0 1-1.5 1.6A14.5 14.5 0 0 1 4 6a1.5 1.5 0 0 1 1.6-1.5h1.9Z" />
+    </Icon>
+  ),
+  mail: (p: IconProps) => (
+    <Icon {...p}>
+      <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+      <path d="m4.5 7.5 7.5 5.5 7.5-5.5" />
+    </Icon>
+  ),
 };
 
 const NAV = [
