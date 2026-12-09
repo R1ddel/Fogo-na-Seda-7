@@ -176,6 +176,102 @@ export const Icons = {
       <path d="M16 3c1.2 4.2-1.4 6.8-1.4 10.2 0 2.4 1.5 3.8 1.5 3.8S13 15.2 13 12.4C13 8.6 15 5.6 16 3zm0 26c-5.5 0-9-3.8-9-9.2 0-4.2 2.6-7.2 5.2-9.6.4 3.2 2.4 5.2 4 6.6 1.5-1.4 3.4-3.5 3.8-6.8C22.6 12.4 25 15.4 25 19.8 25 25.2 21.5 29 16 29z" />
     </svg>
   ),
+  doc: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M7 4.5h7.5L18.5 9v10.5A1.5 1.5 0 0 1 17 21H7a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 7 4.5Z" />
+      <path d="M14.5 4.5V9h4.5" />
+      <path d="M9 13h6" />
+      <path d="M9 16.5h4" />
+    </Icon>
+  ),
+  check: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="m5 12.5 4.2 4.2L19 7" />
+    </Icon>
+  ),
+  calendar: (p: IconProps) => (
+    <Icon {...p}>
+      <rect x="4" y="5.5" width="16" height="14.5" rx="2" />
+      <path d="M8 3.5v4" />
+      <path d="M16 3.5v4" />
+      <path d="M4 10h16" />
+    </Icon>
+  ),
+  chef: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M8 14h8v5.5a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 8 19.5V14Z" />
+      <path d="M7.5 14c-1.8-.3-3-1.7-3-3.5A3.5 3.5 0 0 1 10.2 7a4 4 0 0 1 7.6 0A3.5 3.5 0 0 1 19.5 10.5c0 1.8-1.2 3.2-3 3.5" />
+    </Icon>
+  ),
+  bike: (p: IconProps) => (
+    <Icon {...p}>
+      <circle cx="6.5" cy="16.5" r="2.8" />
+      <circle cx="17.5" cy="16.5" r="2.8" />
+      <path d="M6.5 16.5 10 9.5h4.5l2.5 4.5H17" />
+      <path d="M10 9.5 8 13.5h5" />
+      <path d="M13.5 6.5h2" />
+    </Icon>
+  ),
+  checkCircle: (p: IconProps) => (
+    <Icon {...p}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="m8.5 12.2 2.4 2.4 4.6-4.8" />
+    </Icon>
+  ),
+  xCircle: (p: IconProps) => (
+    <Icon {...p}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="m9.2 9.2 5.6 5.6" />
+      <path d="m14.8 9.2-5.6 5.6" />
+    </Icon>
+  ),
+  whatsapp: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M12 4.5a7.5 7.5 0 0 0-6.5 11.2L4.5 19.5l3.9-1A7.5 7.5 0 1 0 12 4.5Z" />
+      <path d="M9.3 9.6c.2-.4.4-.4.6-.4h.4c.2 0 .3 0 .5.4l.6 1.4c.1.2 0 .4-.1.6l-.4.5c-.1.1-.1.3 0 .4.4.7 1.1 1.3 1.8 1.7.2.1.3.1.5 0l.6-.4c.2-.1.4-.1.5 0l1.3.7c.2.1.3.3.3.5v.4c0 .2 0 .4-.4.6-.4.2-.9.4-1.4.4A6 6 0 0 1 9 11c0-.5.1-1 .3-1.4Z" />
+    </Icon>
+  ),
+  pin: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z" />
+      <circle cx="12" cy="11" r="2.2" />
+    </Icon>
+  ),
+  card: (p: IconProps) => (
+    <Icon {...p}>
+      <rect x="3.5" y="6" width="17" height="12" rx="2" />
+      <path d="M3.5 10h17" />
+      <path d="M7.5 14h3" />
+    </Icon>
+  ),
+  pulse: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M3 12h3.2l2-5 3.5 10 2.3-5H21" />
+    </Icon>
+  ),
+  skewer: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="m5 19 9-9" />
+      <path d="m11.5 7.5 2 2" />
+      <path d="m9 10l2 2" />
+      <path d="m14 5 5 5" />
+      <circle cx="16.5" cy="7.5" r="1.2" />
+    </Icon>
+  ),
+  drink: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M8 5h8l-.8 14.2A1.5 1.5 0 0 1 13.7 20.5h-3.4a1.5 1.5 0 0 1-1.5-1.3L8 5Z" />
+      <path d="M8.5 9h7" />
+    </Icon>
+  ),
+  package: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M12 3.5 20 8v8l-8 4.5L4 16V8l8-4.5Z" />
+      <path d="M12 12 20 8" />
+      <path d="M12 12v8.5" />
+      <path d="M12 12 4 8" />
+    </Icon>
+  ),
 };
 
 const NAV = [

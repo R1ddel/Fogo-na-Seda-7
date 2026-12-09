@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   GestaoShell,
-  PanelCard,
+  Icons,
   STATUS_LABEL,
   money,
+  overviewStatusClass,
   shortId,
-  statusClass,
 } from "../_ui";
 
 type Order = {
@@ -25,11 +25,30 @@ type Order = {
   customerComplement: string;
   customerLat: number | null;
   customerLng: number | null;
-  items: { productId?: string; name?: string; quantity?: number; price?: number }[];
-  user?: { name: string; email: string; phone: string; lat: number | null; lng: number | null } | null;
+  items: {
+    productId?: string;
+    name?: string;
+    quantity?: number;
+    price?: number;
+  }[];
+  user?: {
+    name: string;
+    email: string;
+    phone: string;
+    lat: number | null;
+    lng: number | null;
+  } | null;
 };
 
 const STATUSES = ["novo", "preparando", "saiu", "entregue", "cancelado"] as const;
+
+const STATUS_ICON = {
+  novo: Icons.tag,
+  preparando: Icons.chef,
+  saiu: Icons.bike,
+  entregue: Icons.checkCircle,
+  cancelado: Icons.xCircle,
+} as const;
 
 function itemLabel(item: {
   name?: string;
@@ -44,6 +63,32 @@ function itemLabel(item: {
 function orderItemsSummary(items: Order["items"]) {
   if (!items?.length) return "Sem itens";
   return items.map(itemLabel).join(" · ");
+}
+
+function itemIcon(name?: string) {
+  const n = (name || "").toLowerCase();
+  if (
+    n.includes("refri") ||
+    n.includes("suco") ||
+    n.includes("água") ||
+    n.includes("agua") ||
+    n.includes("lata") ||
+    n.includes("bebida")
+  ) {
+    return Icons.drink;
+  }
+  if (
+    n.includes("espetinho") ||
+    n.includes("fraldinha") ||
+    n.includes("coração") ||
+    n.includes("coracao") ||
+    n.includes("linguiça") ||
+    n.includes("linguica") ||
+    n.includes("queijo")
+  ) {
+    return Icons.skewer;
+  }
+  return Icons.bag;
 }
 
 export default function GestaoPedidosPage() {
@@ -71,9 +116,7 @@ export default function GestaoPedidosPage() {
 
   const visible = useMemo(
     () =>
-      filter === "todos"
-        ? orders
-        : orders.filter((o) => o.status === filter),
+      filter === "todos" ? orders : orders.filter((o) => o.status === filter),
     [orders, filter],
   );
 
@@ -97,160 +140,225 @@ export default function GestaoPedidosPage() {
           )}`
         : null;
 
+  const address =
+    [
+      current?.customerStreet,
+      current?.customerNeighborhood,
+      current?.customerComplement,
+    ]
+      .filter(Boolean)
+      .join(" · ") || "Sem endereço";
+
   return (
     <GestaoShell
       title="Pedidos"
       subtitle="Lista ao vivo dos checkouts da loja."
     >
-      <div className="flex flex-wrap gap-2">
+      <div className="gestao-filter-row">
         {["todos", ...STATUSES].map((s) => (
           <button
             key={s}
             type="button"
             onClick={() => setFilter(s)}
-            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-              filter === s
-                ? "bg-gold text-black"
-                : "border border-border text-muted"
-            }`}
+            className={`gestao-filter-pill${filter === s ? " is-active" : ""}`}
           >
             {s === "todos" ? "Todos" : STATUS_LABEL[s]}
           </button>
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-        <PanelCard title={`${visible.length} pedidos`}>
-          <div className="max-h-[70vh] space-y-2 overflow-auto pr-1">
+      <div className="gestao-pedidos-grid">
+        <section>
+          <div className="gestao-pedidos-count">
+            <span className="gestao-icon-box">
+              <Icons.cart />
+            </span>
+            {visible.length} pedido{visible.length === 1 ? "" : "s"}
+          </div>
+
+          <div className="gestao-pedidos-list">
             {visible.map((o) => (
               <button
                 key={o.id}
                 type="button"
                 onClick={() => setSelected(o.id)}
-                className={`flex w-full items-start justify-between gap-3 rounded-xl border px-3 py-3 text-left ${
-                  current?.id === o.id
-                    ? "border-gold/50 bg-gold/10"
-                    : "border-border bg-bg/30 hover:border-gold/30"
+                className={`gestao-order-btn${
+                  current?.id === o.id ? " is-selected" : ""
                 }`}
               >
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold leading-snug text-ink">
+                <span className="gestao-order-icon">
+                  <Icons.bag />
+                </span>
+                <div className="gestao-order-main">
+                  <p className="gestao-order-items">
                     {orderItemsSummary(o.items)}
                   </p>
-                  <p className="mt-1 text-xs text-muted">
-                    {o.customerName || "Cliente"} ·{" "}
-                    {new Date(o.createdAt).toLocaleString("pt-BR")}
-                  </p>
-                  <p className="mt-1 font-mono text-[10px] tracking-wide text-muted/70">
-                    cód. {shortId(o.id)}
-                  </p>
+                  <div className="gestao-order-meta">
+                    <span>
+                      <Icons.user />
+                      {o.customerName || "Cliente"} ·{" "}
+                      {new Date(o.createdAt).toLocaleString("pt-BR")}
+                    </span>
+                    <span>
+                      <Icons.tag />
+                      cód. {shortId(o.id)}
+                    </span>
+                  </div>
                 </div>
-                <div className="shrink-0 text-right">
-                  <p className="text-sm font-bold text-gold">{money(o.total)}</p>
-                  <span
-                    className={`mt-1 inline-block rounded-full border px-2 py-0.5 text-[10px] font-semibold ${statusClass(o.status)}`}
-                  >
+                <div className="gestao-order-side">
+                  <p className="gestao-order-price">{money(o.total)}</p>
+                  <span className={overviewStatusClass(o.status)}>
                     {STATUS_LABEL[o.status] || o.status}
                   </span>
                 </div>
               </button>
             ))}
             {!visible.length ? (
-              <p className="py-10 text-center text-sm text-muted">
-                Sem pedidos neste filtro.
-              </p>
+              <p className="gestao-empty">Sem pedidos neste filtro.</p>
             ) : null}
           </div>
-        </PanelCard>
+        </section>
 
-        <PanelCard title="Detalhe">
+        <section className="gestao-detail">
           {!current ? (
-            <p className="text-sm text-muted">Selecione um pedido.</p>
+            <p className="gestao-empty">Selecione um pedido.</p>
           ) : (
-            <div className="space-y-4 text-sm">
-              <div>
-                <p className="font-display text-lg font-bold leading-snug text-ink">
+            <>
+              <div className="gestao-detail-head">
+                <h2 className="gestao-detail-title">
+                  <span className="gestao-icon-box">
+                    <Icons.doc />
+                  </span>
+                  Detalhe
+                </h2>
+                <span className="gestao-selected-badge">
+                  <Icons.check />
+                  Pedido selecionado
+                </span>
+              </div>
+
+              <div className="gestao-detail-scroll">
+                <p className="gestao-detail-summary">
                   {orderItemsSummary(current.items)}
                 </p>
-                <p className="mt-1 text-muted">
-                  {current.customerName || "Cliente"} ·{" "}
-                  {new Date(current.createdAt).toLocaleString("pt-BR")}
-                </p>
-                <p className="mt-1 font-mono text-[11px] text-muted/70">
-                  Código do pedido · {shortId(current.id)}
-                </p>
-              </div>
+                <div className="gestao-detail-meta">
+                  <span>
+                    <Icons.calendar />
+                    {new Date(current.createdAt).toLocaleString("pt-BR")}
+                  </span>
+                  <span className="gestao-detail-sep" aria-hidden>
+                    |
+                  </span>
+                  <span>
+                    <Icons.tag />
+                    Código do pedido: {shortId(current.id)}
+                  </span>
+                </div>
 
-              <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
-                  Itens
-                </p>
-                <ul className="space-y-2">
-                  {current.items.map((item, idx) => (
-                    <li
-                      key={`${item.productId}-${idx}`}
-                      className="flex justify-between gap-3 rounded-lg border border-border/70 px-3 py-2"
-                    >
-                      <span className="font-semibold">
-                        {itemLabel(item)}
+                <div className="gestao-section">
+                  <p className="gestao-section-label">
+                    <Icons.package />
+                    Itens do pedido
+                  </p>
+                  <div className="gestao-item-rows">
+                    {current.items.map((item, idx) => {
+                      const ItemIcon = itemIcon(item.name);
+                      return (
+                        <div
+                          key={`${item.productId}-${idx}`}
+                          className="gestao-item-row"
+                        >
+                          <div className="gestao-item-left">
+                            <span className="gestao-icon-box">
+                              <ItemIcon />
+                            </span>
+                            <span className="gestao-item-name">
+                              {itemLabel(item)}
+                            </span>
+                          </div>
+                          <span className="gestao-item-price">
+                            {money((item.price || 0) * (item.quantity || 0))}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="gestao-total-bar">
+                    <span>Total do pedido</span>
+                    <strong>{money(current.total)}</strong>
+                  </div>
+                </div>
+
+                <div className="gestao-section">
+                  <p className="gestao-section-title">
+                    <Icons.user />
+                    Cliente
+                  </p>
+                  <div className="gestao-client-card">
+                    <div className="gestao-client-row">
+                      <Icons.whatsapp />
+                      <span>
+                        WhatsApp: {current.customerWhatsapp || "—"}
                       </span>
-                      <span className="text-gold">
-                        {money((item.price || 0) * (item.quantity || 0))}
+                    </div>
+                    <div className="gestao-client-row">
+                      <Icons.card />
+                      <span className="min-w-0 truncate">
+                        Conta:{" "}
+                        {current.user?.email ||
+                          current.customerName ||
+                          "—"}
                       </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="rounded-xl border border-border bg-bg/40 p-3">
-                <p className="font-semibold">{current.customerName || "Cliente"}</p>
-                <p className="text-muted">
-                  WhatsApp: {current.customerWhatsapp || "—"}
-                </p>
-                {current.user?.email ? (
-                  <p className="text-muted">Conta: {current.user.email}</p>
-                ) : null}
-                <p className="mt-2 text-muted">
-                  {[current.customerStreet, current.customerNeighborhood, current.customerComplement]
-                    .filter(Boolean)
-                    .join(" · ") || "Sem endereço"}
-                </p>
-                {mapsHref ? (
-                  <a
-                    href={mapsHref}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-2 inline-block text-xs font-semibold text-gold"
-                  >
-                    Abrir no Maps
-                  </a>
-                ) : null}
-              </div>
-
-              <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
-                  Status
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {STATUSES.map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => void setStatus(current.id, s)}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${
-                        current.status === s
-                          ? statusClass(s)
-                          : "border-border text-muted hover:border-gold/40"
-                      }`}
-                    >
-                      {STATUS_LABEL[s]}
-                    </button>
-                  ))}
+                    </div>
+                    <div className="gestao-client-row">
+                      <Icons.pin />
+                      <span>
+                        {address}
+                        {mapsHref ? (
+                          <>
+                            {" · "}
+                            <a
+                              href={mapsHref}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Abrir no Maps
+                            </a>
+                          </>
+                        ) : null}
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
+
+              <div className="gestao-status-section">
+                <p className="gestao-section-label">
+                  <Icons.pulse />
+                  Status do pedido
+                </p>
+                <div className="gestao-status-grid">
+                  {STATUSES.map((s) => {
+                    const StatusIcon = STATUS_ICON[s];
+                    return (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => void setStatus(current.id, s)}
+                        className={`gestao-status-btn${
+                          current.status === s ? " is-active" : ""
+                        }`}
+                      >
+                        <StatusIcon />
+                        {STATUS_LABEL[s]}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
           )}
-        </PanelCard>
+        </section>
       </div>
     </GestaoShell>
   );
