@@ -6,6 +6,8 @@ import { addExpense } from "@/server/db";
 
 export const runtime = "nodejs";
 
+const MAX_BYTES = 10 * 1024 * 1024;
+
 type PreviewRow = Record<string, string | number | null>;
 
 function cell(row: Record<string, unknown>, keys: string[]) {
@@ -110,6 +112,25 @@ export async function POST(req: Request) {
     );
   }
 
+  const lower = file.name.toLowerCase();
+  if (
+    !lower.endsWith(".csv") &&
+    !lower.endsWith(".xlsx") &&
+    !lower.endsWith(".xls")
+  ) {
+    return NextResponse.json(
+      { ok: false, error: "Formatos aceitos: .xlsx, .xls, .csv" },
+      { status: 400 },
+    );
+  }
+
+  if (file.size > MAX_BYTES) {
+    return NextResponse.json(
+      { ok: false, error: "Arquivo acima do tamanho máximo de 10 MB." },
+      { status: 400 },
+    );
+  }
+
   const buffer = await file.arrayBuffer();
   let raw: Record<string, unknown>[] = [];
   try {
@@ -123,6 +144,16 @@ export async function POST(req: Request) {
 
   if (type === "despesas") {
     const rows = mapExpenseRows(raw);
+    if (!rows.length) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Nenhuma despesa válida encontrada. Use colunas descrição e valor.",
+        },
+        { status: 400 },
+      );
+    }
     if (mode === "confirm") {
       const created = rows.map((r) =>
         addExpense({
@@ -147,6 +178,34 @@ export async function POST(req: Request) {
   }
 
   const rows = mapProductRows(raw);
+  if (!rows.length) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          "Nenhum produto válido encontrado. A coluna nome é obrigatória.",
+      },
+      { status: 400 },
+    );
+  }
+
+  const seenIds = new Set<string>();
+  for (const row of rows) {
+    const id = row!.id?.trim();
+    if (!id) continue;
+    const key = id.toLowerCase();
+    if (seenIds.has(key)) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: `SKU/id duplicado na planilha: ${id}`,
+        },
+        { status: 400 },
+      );
+    }
+    seenIds.add(key);
+  }
+
   if (mode === "confirm") {
     const created = rows.map((r) =>
       upsertImportedProduct({
