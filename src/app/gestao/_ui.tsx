@@ -1,0 +1,416 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode, type SVGProps } from "react";
+import { formatBRL } from "@/data/products";
+import "./gestao.css";
+
+export const STATUS_LABEL: Record<string, string> = {
+  novo: "Novo",
+  preparando: "Preparando",
+  saiu: "Saiu",
+  entregue: "Entregue",
+  cancelado: "Cancelado",
+};
+
+export function statusClass(status: string) {
+  switch (status) {
+    case "novo":
+      return "bg-gold/15 text-gold border-gold/30";
+    case "preparando":
+      return "bg-sky-500/15 text-sky-300 border-sky-500/30";
+    case "saiu":
+      return "bg-violet-500/15 text-violet-300 border-violet-500/30";
+    case "entregue":
+      return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+    case "cancelado":
+      return "bg-red-500/15 text-red-300 border-red-500/30";
+    default:
+      return "bg-white/5 text-muted border-border";
+  }
+}
+
+export function overviewStatusClass(status: string) {
+  switch (status) {
+    case "novo":
+      return "gestao-status";
+    case "preparando":
+      return "gestao-status is-preparando";
+    case "saiu":
+      return "gestao-status is-saiu";
+    case "entregue":
+      return "gestao-status is-entregue";
+    case "cancelado":
+      return "gestao-status is-cancelado";
+    default:
+      return "gestao-status";
+  }
+}
+
+type IconProps = SVGProps<SVGSVGElement>;
+
+function Icon({ children, ...props }: IconProps & { children: ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      {...props}
+    >
+      {children}
+    </svg>
+  );
+}
+
+export const Icons = {
+  grid: (p: IconProps) => (
+    <Icon {...p}>
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.2" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1.2" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.2" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="1.2" />
+    </Icon>
+  ),
+  cart: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M3 5h2l1.6 9.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L20 8H7" />
+      <circle cx="9.5" cy="19.5" r="1.2" />
+      <circle cx="17" cy="19.5" r="1.2" />
+    </Icon>
+  ),
+  box: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z" />
+      <path d="M12 12 20 7.5M12 12v9M12 12 4 7.5" />
+    </Icon>
+  ),
+  users: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M16 19v-1.2A3.3 3.3 0 0 0 12.7 14.5H7.3A3.3 3.3 0 0 0 4 17.8V19" />
+      <circle cx="10" cy="8.5" r="3" />
+      <path d="M20 19v-1.1a2.8 2.8 0 0 0-2-2.7" />
+      <path d="M16.5 5.6a3 3 0 0 1 0 5.8" />
+    </Icon>
+  ),
+  chart: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M4 19V5" />
+      <path d="M4 19h16" />
+      <path d="M8 15v-3" />
+      <path d="M12 15V9" />
+      <path d="M16 15v-6" />
+      <path d="M14 7l3-3 3 2" />
+    </Icon>
+  ),
+  cloudUp: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M7.5 18H7a4 4 0 0 1-.3-8 5.5 5.5 0 0 1 10.6 1.5A3.5 3.5 0 0 1 17.5 18h-2" />
+      <path d="M12 16V9" />
+      <path d="M9.5 11.5 12 9l2.5 2.5" />
+    </Icon>
+  ),
+  layers: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+      <path d="m3 12 9 5 9-5" />
+      <path d="m3 16 9 5 9-5" />
+    </Icon>
+  ),
+  trend: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M4 17 10 11l4 4 6-7" />
+      <path d="M15 8h5v5" />
+    </Icon>
+  ),
+  wallet: (p: IconProps) => (
+    <Icon {...p}>
+      <rect x="3" y="6" width="18" height="13" rx="2.5" />
+      <path d="M3 10h18" />
+      <circle cx="16.5" cy="14.5" r="1.2" />
+    </Icon>
+  ),
+  bag: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M6.5 9h11l-.8 9.2a2 2 0 0 1-2 1.8H9.3a2 2 0 0 1-2-1.8L6.5 9Z" />
+      <path d="M9 9V7.5a3 3 0 0 1 6 0V9" />
+    </Icon>
+  ),
+  bell: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M7 10a5 5 0 0 1 10 0c0 4 1.5 5.5 1.5 5.5H5.5S7 14 7 10Z" />
+      <path d="M10 18.5a2 2 0 0 0 4 3" />
+    </Icon>
+  ),
+  user: (p: IconProps) => (
+    <Icon {...p}>
+      <circle cx="12" cy="8" r="3.2" />
+      <path d="M5.5 19a6.5 6.5 0 0 1 13 0" />
+    </Icon>
+  ),
+  tag: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M3 12.5V5.8A1.8 1.8 0 0 1 4.8 4h6.7L20 12.5 12.5 20 3 12.5Z" />
+      <circle cx="8" cy="8" r="1.1" />
+    </Icon>
+  ),
+  external: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M14 5h5v5" />
+      <path d="M10 14 19 5" />
+      <path d="M17 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 4 18V8A1.5 1.5 0 0 1 5.5 6.5H10" />
+    </Icon>
+  ),
+  logout: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M10 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19H10" />
+      <path d="M14 8l4 4-4 4" />
+      <path d="M18 12H10" />
+    </Icon>
+  ),
+  flame: (p: IconProps) => (
+    <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden {...p}>
+      <path d="M16 3c1.2 4.2-1.4 6.8-1.4 10.2 0 2.4 1.5 3.8 1.5 3.8S13 15.2 13 12.4C13 8.6 15 5.6 16 3zm0 26c-5.5 0-9-3.8-9-9.2 0-4.2 2.6-7.2 5.2-9.6.4 3.2 2.4 5.2 4 6.6 1.5-1.4 3.4-3.5 3.8-6.8C22.6 12.4 25 15.4 25 19.8 25 25.2 21.5 29 16 29z" />
+    </svg>
+  ),
+};
+
+const NAV = [
+  { href: "/gestao", label: "Visão geral", exact: true, icon: Icons.grid },
+  { href: "/gestao/pedidos", label: "Pedidos", icon: Icons.cart },
+  { href: "/gestao/estoque", label: "Estoque", icon: Icons.box },
+  { href: "/gestao/clientes", label: "Clientes", icon: Icons.users },
+  { href: "/gestao/financeiro", label: "Financeiro", icon: Icons.chart },
+  { href: "/gestao/upload", label: "Upload", icon: Icons.cloudUp },
+];
+
+export function KpiCard({
+  label,
+  value,
+  hint,
+  icon,
+  glow = false,
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+  icon?: ReactNode;
+  glow?: boolean;
+}) {
+  return (
+    <div className={`gestao-kpi${glow ? " is-glow" : ""}`}>
+      <div className="gestao-kpi-top">
+        {icon ? <span className="gestao-icon-box">{icon}</span> : null}
+        <p className="gestao-kpi-label">{label}</p>
+      </div>
+      <p className="gestao-kpi-value">{value}</p>
+      {hint ? <p className="gestao-kpi-hint">{hint}</p> : null}
+    </div>
+  );
+}
+
+export function PanelCard({
+  title,
+  icon,
+  action,
+  children,
+}: {
+  title: string;
+  icon?: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="gestao-panel">
+      <div className="gestao-panel-head">
+        <h2 className="gestao-panel-title">
+          {icon ? <span className="gestao-icon-box">{icon}</span> : null}
+          {title}
+        </h2>
+        {action}
+      </div>
+      <div className="gestao-panel-body">{children}</div>
+    </section>
+  );
+}
+
+export function GestaoShell({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [ready, setReady] = useState(false);
+  const [authed, setAuthed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/gestao/login", { cache: "no-store" });
+        const data = (await res.json()) as { authenticated?: boolean };
+        if (cancelled) return;
+        if (!data.authenticated) {
+          router.replace("/gestao/login");
+          return;
+        }
+        setAuthed(true);
+      } catch {
+        if (!cancelled) router.replace("/gestao/login");
+      } finally {
+        if (!cancelled) setReady(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  async function logout() {
+    await fetch("/api/gestao/logout", { method: "POST" });
+    router.replace("/gestao/login");
+  }
+
+  if (!ready || !authed) {
+    return (
+      <div className="gestao-root flex min-h-dvh items-center justify-center text-[var(--gestao-muted)]">
+        Carregando painel…
+      </div>
+    );
+  }
+
+  return (
+    <div className="gestao-root">
+      <div className="gestao-shell">
+        <aside className="gestao-aside">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/gestao/hookah-deco.png"
+            alt=""
+            className="gestao-aside-hookah"
+          />
+          <Link href="/gestao" className="gestao-brand">
+            <span className="gestao-brand-flame">
+              <Icons.flame />
+            </span>
+            <span>
+              <span className="gestao-brand-title">Fogo na Seda</span>
+              <span className="gestao-brand-sub">Gestão da loja</span>
+            </span>
+          </Link>
+
+          <nav className="gestao-nav">
+            {NAV.map((item) => {
+              const active = item.exact
+                ? pathname === item.href
+                : pathname === item.href || pathname.startsWith(item.href + "/");
+              const IconCmp = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`gestao-nav-link${active ? " is-active" : ""}`}
+                >
+                  <IconCmp />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="gestao-aside-footer">
+            <div className="gestao-aside-actions">
+              <Link href="/" className="gestao-aside-action">
+                <Icons.external />
+                Ver loja
+              </Link>
+              <button
+                type="button"
+                onClick={() => void logout()}
+                className="gestao-aside-action"
+              >
+                <Icons.logout />
+                Sair do painel
+              </button>
+            </div>
+            <span className="gestao-n-badge" title="Admin">
+              N
+            </span>
+          </div>
+        </aside>
+
+        <div className="gestao-main">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/gestao/gold-smoke.png"
+            alt=""
+            className="gestao-smoke"
+          />
+          <div className="gestao-main-inner">
+            <header className="gestao-header">
+              <div className="flex items-start justify-between gap-3">
+                <div className="gestao-title-row">
+                  <span className="gestao-title-bar" aria-hidden />
+                  <div>
+                    <h1 className="gestao-title">{title}</h1>
+                    {subtitle ? (
+                      <p className="gestao-subtitle">{subtitle}</p>
+                    ) : null}
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 md:hidden">
+                  <Link href="/" className="text-xs text-[var(--gestao-gold)]">
+                    Loja
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => void logout()}
+                    className="text-xs text-[var(--gestao-muted)]"
+                  >
+                    Sair
+                  </button>
+                </div>
+              </div>
+            </header>
+
+            <div className="gestao-mobile-bar">
+              {NAV.map((item) => {
+                const active = item.exact
+                  ? pathname === item.href
+                  : pathname === item.href ||
+                    pathname.startsWith(item.href + "/");
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`gestao-mobile-chip${active ? " is-active" : ""}`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+
+            <main className="gestao-content">{children}</main>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function money(n: number) {
+  return formatBRL(n);
+}
+
+export function shortId(id: string) {
+  return id.replace(/^ord_/, "").slice(0, 10);
+}
