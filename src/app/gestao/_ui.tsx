@@ -324,6 +324,43 @@ export const Icons = {
       <path d="m4.5 7.5 7.5 5.5 7.5-5.5" />
     </Icon>
   ),
+  arrowUpRight: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M7 17 17 7" />
+      <path d="M9 7h8v8" />
+    </Icon>
+  ),
+  arrowDownRight: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M7 7 17 17" />
+      <path d="M9 17h8V9" />
+    </Icon>
+  ),
+  scales: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M12 4v16" />
+      <path d="M7 8h10" />
+      <path d="M7 8 4.5 14a3 3 0 0 0 5 0L7 8Z" />
+      <path d="m17 8 2.5 6a3 3 0 0 1-5 0L17 8Z" />
+      <path d="M8 20h8" />
+    </Icon>
+  ),
+  bars: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M4 19V10" />
+      <path d="M10 19V5" />
+      <path d="M16 19v-7" />
+      <path d="M20 19H3" />
+    </Icon>
+  ),
+  docPlus: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M8 4.5h5.5L17.5 8.5v11A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 8 4.5Z" />
+      <path d="M13.5 4.5V8.5H17.5" />
+      <path d="M12 12v5" />
+      <path d="M9.5 14.5h5" />
+    </Icon>
+  ),
 };
 
 const NAV = [
