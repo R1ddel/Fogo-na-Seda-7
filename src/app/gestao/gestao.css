@@ -1047,3 +1047,408 @@
   color: #111;
   box-shadow: 0 6px 18px rgba(232, 185, 35, 0.28);
 }
+
+/* —— Estoque page —— */
+.gestao-estoque-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.gestao-search {
+  position: relative;
+  display: flex;
+  min-width: 220px;
+  flex: 1;
+  align-items: center;
+}
+
+.gestao-search svg {
+  position: absolute;
+  left: 14px;
+  width: 16px;
+  height: 16px;
+  color: var(--gestao-gold);
+  pointer-events: none;
+}
+
+.gestao-search input {
+  width: 100%;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 185, 35, 0.45);
+  background: linear-gradient(180deg, #121212, #0c0c0c);
+  padding: 11px 16px 11px 40px;
+  font-size: 0.9rem;
+  color: #fff;
+  outline: none;
+  box-shadow: 0 0 16px rgba(232, 185, 35, 0.08);
+}
+
+.gestao-search input::placeholder {
+  color: var(--gestao-muted);
+}
+
+.gestao-search input:focus {
+  border-color: rgba(232, 185, 35, 0.75);
+  box-shadow: 0 0 20px rgba(232, 185, 35, 0.16);
+}
+
+.gestao-count-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 185, 35, 0.45);
+  background: rgba(232, 185, 35, 0.06);
+  padding: 9px 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--gestao-gold);
+  white-space: nowrap;
+}
+
+.gestao-cat-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  overflow-x: auto;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 185, 35, 0.35);
+  background: linear-gradient(180deg, #101010, #0a0a0a);
+  box-shadow: 0 0 18px rgba(232, 185, 35, 0.06);
+  scrollbar-width: thin;
+}
+
+.gestao-cat-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  border: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  padding: 10px 14px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #f0f0f0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.gestao-cat-tab:last-child {
+  border-right: 0;
+}
+
+.gestao-cat-tab svg {
+  width: 15px;
+  height: 15px;
+  color: var(--gestao-gold);
+}
+
+.gestao-cat-tab.is-active {
+  background: linear-gradient(180deg, #f0c33a 0%, #e8b923 55%, #d4a017 100%);
+  color: #111;
+}
+
+.gestao-cat-tab.is-active svg {
+  color: #111;
+}
+
+.gestao-estoque-panel {
+  border-radius: 16px;
+  border: 1px solid rgba(232, 185, 35, 0.22);
+  background: linear-gradient(180deg, rgba(14, 14, 14, 0.96), rgba(8, 8, 8, 0.98));
+  box-shadow:
+    0 0 0 1px rgba(232, 185, 35, 0.04),
+    0 0 28px rgba(232, 185, 35, 0.06);
+  overflow: hidden;
+}
+
+.gestao-estoque-head {
+  display: grid;
+  grid-template-columns: minmax(220px, 2.2fr) minmax(100px, 0.9fr) minmax(110px, 0.9fr) 72px minmax(120px, 1fr) 96px;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.72rem;
+  font-weight: 650;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.gestao-estoque-groups {
+  display: flex;
+  flex-direction: column;
+}
+
+.gestao-estoque-group {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.gestao-estoque-group:last-child {
+  border-bottom: 0;
+}
+
+.gestao-group-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: linear-gradient(90deg, rgba(232, 185, 35, 0.06), transparent 55%);
+  padding: 10px 16px;
+  text-align: left;
+  color: #fff;
+  cursor: pointer;
+}
+
+.gestao-group-toggle:hover {
+  background: linear-gradient(90deg, rgba(232, 185, 35, 0.1), transparent 60%);
+}
+
+.gestao-group-toggle svg.lead {
+  width: 16px;
+  height: 16px;
+  color: var(--gestao-gold);
+  flex-shrink: 0;
+}
+
+.gestao-group-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.gestao-group-count {
+  display: inline-flex;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 185, 35, 0.4);
+  padding: 3px 9px;
+  font-size: 0.7rem;
+  font-weight: 650;
+  color: var(--gestao-gold);
+}
+
+.gestao-group-chevron {
+  margin-left: auto;
+  width: 16px;
+  height: 16px;
+  color: var(--gestao-gold);
+}
+
+.gestao-estoque-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 2.2fr) minmax(100px, 0.9fr) minmax(110px, 0.9fr) 72px minmax(120px, 1fr) 96px;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 16px;
+  border-top: 1px solid rgba(232, 185, 35, 0.08);
+}
+
+.gestao-estoque-name {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.gestao-estoque-thumb {
+  height: 40px;
+  width: 40px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 185, 35, 0.35);
+  background: #111;
+  box-shadow: 0 0 12px rgba(232, 185, 35, 0.12);
+  object-fit: cover;
+}
+
+.gestao-estoque-thumb-fallback {
+  display: flex;
+  height: 40px;
+  width: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 185, 35, 0.35);
+  background: rgba(232, 185, 35, 0.08);
+  color: var(--gestao-gold);
+}
+
+.gestao-estoque-thumb-fallback svg {
+  width: 16px;
+  height: 16px;
+}
+
+.gestao-edit-field {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+}
+
+.gestao-edit-field input,
+.gestao-edit-field select {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0c0c0c;
+  padding: 8px 32px 8px 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #fff;
+  outline: none;
+}
+
+.gestao-edit-field input:focus,
+.gestao-edit-field select:focus,
+.gestao-edit-field.is-focus input {
+  border-color: rgba(232, 185, 35, 0.7);
+  box-shadow: 0 0 14px rgba(232, 185, 35, 0.16);
+}
+
+.gestao-edit-field .pencil {
+  position: absolute;
+  right: 9px;
+  width: 13px;
+  height: 13px;
+  color: var(--gestao-gold);
+  pointer-events: none;
+}
+
+.gestao-nicho-pill {
+  display: inline-flex;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 6px 10px;
+  font-size: 0.74rem;
+  color: #ddd;
+}
+
+.gestao-price-field input {
+  padding-right: 10px;
+  text-align: left;
+  font-weight: 700;
+  border-color: rgba(232, 185, 35, 0.45);
+  color: #fff;
+}
+
+.gestao-nicho-field select {
+  border-radius: 999px;
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  padding-right: 28px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #ddd;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #e8b923 50%),
+    linear-gradient(135deg, #e8b923 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) calc(50% - 2px),
+    calc(100% - 10px) calc(50% - 2px);
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+}
+
+.gestao-stock-num {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--gestao-gold);
+  text-align: center;
+}
+
+.gestao-stock-num.is-low {
+  color: #f87171;
+}
+
+.gestao-adjust {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gestao-adjust button,
+.gestao-adjust input {
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid rgba(232, 185, 35, 0.45);
+  background: #0c0c0c;
+  color: #fff;
+}
+
+.gestao-adjust button {
+  width: 34px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gestao-gold);
+  cursor: pointer;
+}
+
+.gestao-adjust button:hover:not(:disabled) {
+  background: rgba(232, 185, 35, 0.1);
+}
+
+.gestao-adjust button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.gestao-adjust input {
+  width: 52px;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  outline: none;
+}
+
+.gestao-active-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  padding: 7px 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gestao-active-btn.is-on {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+
+.gestao-active-btn.is-off {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--gestao-muted);
+}
+
+.gestao-active-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+@media (max-width: 1100px) {
+  .gestao-estoque-head,
+  .gestao-estoque-row {
+    grid-template-columns: minmax(180px, 2fr) minmax(90px, 0.9fr) minmax(90px, 0.8fr) 64px minmax(110px, 1fr) 88px;
+    min-width: 820px;
+  }
+
+  .gestao-estoque-panel {
+    overflow-x: auto;
+  }
+}

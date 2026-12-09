@@ -272,6 +272,47 @@ export const Icons = {
       <path d="M12 12 4 8" />
     </Icon>
   ),
+  search: (p: IconProps) => (
+    <Icon {...p}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4 4" />
+    </Icon>
+  ),
+  pencil: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M13.5 5.5 18.5 10.5" />
+      <path d="M5 19.5 6.2 14.8 15.8 5.2a2.1 2.1 0 0 1 3 3L9.2 17.8 4.5 19Z" />
+    </Icon>
+  ),
+  chevronDown: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="m6 9 6 6 6-6" />
+    </Icon>
+  ),
+  chevronUp: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="m6 15 6-6 6 6" />
+    </Icon>
+  ),
+  drop: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M12 3.5S7 9.2 7 13.2a5 5 0 0 0 10 0C17 9.2 12 3.5 12 3.5Z" />
+    </Icon>
+  ),
+  plug: (p: IconProps) => (
+    <Icon {...p}>
+      <path d="M9 3.5v5" />
+      <path d="M15 3.5v5" />
+      <path d="M7.5 8.5h9v3.2A4.5 4.5 0 0 1 12 16.2 4.5 4.5 0 0 1 7.5 11.7V8.5Z" />
+      <path d="M12 16.2V20.5" />
+    </Icon>
+  ),
+  device: (p: IconProps) => (
+    <Icon {...p}>
+      <rect x="8" y="3.5" width="8" height="17" rx="2.5" />
+      <path d="M11 6.5h2" />
+    </Icon>
+  ),
 };
 
 const NAV = [
