@@ -518,7 +518,7 @@ export function GestaoShell({
             <span className="gestao-brand-flame">
               <Icons.flame />
             </span>
-            <span>
+            <span className="gestao-brand-copy">
               <span className="gestao-brand-title">Fogo na Seda</span>
               <span className="gestao-brand-sub">Gestão da loja</span>
             </span>
