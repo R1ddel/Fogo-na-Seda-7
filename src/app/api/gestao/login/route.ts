@@ -4,6 +4,7 @@ import {
   getAdminPassword,
   requireAdmin,
 } from "@/server/adminAuth";
+import { maybeAutoBackupOnGestaoLogin } from "@/server/dbBackup";
 
 export const runtime = "nodejs";
 
@@ -21,7 +22,19 @@ export async function POST(req: Request) {
       { status: 401 },
     );
   }
-  const res = NextResponse.json({ ok: true });
+
+  let backup: { skipped?: boolean; backupPath?: string } | null = null;
+  try {
+    const result = maybeAutoBackupOnGestaoLogin();
+    backup = {
+      skipped: Boolean(result.skipped),
+      backupPath: result.backupPath || undefined,
+    };
+  } catch (err) {
+    console.error("gestao auto-backup failed", err);
+  }
+
+  const res = NextResponse.json({ ok: true, backup });
   attachAdminCookie(res);
   return res;
 }

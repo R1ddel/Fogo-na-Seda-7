@@ -109,10 +109,23 @@ const globalForDb = globalThis as unknown as {
   __fogoSqlitePath?: string;
 };
 
-function resolveDbPath() {
-  const dataDir = path.join(process.cwd(), "data");
+/** Durable on-disk data dir (override with FOGO_DATA_DIR for production). */
+export function resolveDataDir() {
+  const fromEnv = process.env.FOGO_DATA_DIR?.trim();
+  const dataDir = fromEnv
+    ? path.resolve(fromEnv)
+    : path.join(process.cwd(), "data");
   fs.mkdirSync(dataDir, { recursive: true });
-  return path.join(dataDir, "fogo.sqlite");
+  return dataDir;
+}
+
+function resolveDbPath() {
+  return path.join(resolveDataDir(), "fogo.sqlite");
+}
+
+/** Absolute path of the live SQLite file. */
+export function getDbPath() {
+  return globalForDb.__fogoSqlitePath ?? resolveDbPath();
 }
 
 function ensureSchema(db: Database.Database) {
@@ -937,7 +950,7 @@ export function publicUser(user: DbUser) {
 }
 
 export function getDbPathForDebug() {
-  return globalForDb.__fogoSqlitePath ?? resolveDbPath();
+  return getDbPath();
 }
 
 export function countUsers() {
