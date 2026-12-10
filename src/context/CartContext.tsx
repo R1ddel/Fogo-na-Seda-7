@@ -23,7 +23,11 @@ type CartContextValue = {
   subtotal: number;
   deliveryFee: number;
   total: number;
-  addItem: (productId: string, quantity?: number, note?: string) => void;
+  addItem: (
+    productId: string,
+    quantity?: number,
+    note?: string,
+  ) => Promise<void> | void;
   setQuantity: (productId: string, quantity: number) => void;
   removeItem: (productId: string) => void;
   clear: () => void;
@@ -31,26 +35,41 @@ type CartContextValue = {
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
-const STORAGE_KEY = "fogo-na-seda-cart-v1";
-const DELIVERY_FEE = 5;
+const GUEST_CART_KEY = "fogo-na-seda-cart-v1";
+/** Motoboy is paid by the owner outside the app — never charge delivery in checkout. */
+const DELIVERY_FEE = 0;
+
+function readGuestCart(): CartItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(GUEST_CART_KEY);
+    return raw ? (JSON.parse(raw) as CartItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeGuestCart(items: CartItem[]) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(GUEST_CART_KEY, JSON.stringify(items));
+  } catch {
+    /* ignore */
+  }
+}
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setItems(JSON.parse(raw) as CartItem[]);
-    } catch {
-      /* ignore */
-    }
+    setItems(readGuestCart());
     setHydrated(true);
   }, []);
 
   useEffect(() => {
     if (!hydrated) return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    writeGuestCart(items);
   }, [items, hydrated]);
 
   const addItem = useCallback(

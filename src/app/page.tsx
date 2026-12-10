@@ -21,31 +21,31 @@ export default function HomePage() {
     <div className="min-h-dvh bg-bg">
       <Header showSearch />
 
-      <section className="relative isolate overflow-hidden">
-        <div className="hero-image-plane absolute inset-0" aria-hidden />
-        <div className="hero-glow absolute inset-0" aria-hidden />
-        <div className="relative mx-auto flex min-h-[78vh] max-w-6xl flex-col justify-end px-4 pb-10 pt-16 md:min-h-[72vh] md:justify-center md:px-6 md:pb-16 md:pt-20">
+      <section className="hero-stage">
+        <div className="hero-image-plane" aria-hidden />
+        <div className="hero-glow" aria-hidden />
+        <div className="hero-copy">
           <div className="max-w-xl">
-            <div className="animate-fade-up mb-6 md:mb-8">
+            <div className="animate-fade-up mb-5 md:mb-7">
               <Logo size="lg" href="/" />
             </div>
-            <h1 className="animate-fade-up-delay font-display text-3xl font-extrabold leading-[1.15] tracking-tight text-ink sm:text-4xl md:text-5xl">
+            <h1 className="hero-title animate-fade-up-delay">
               Tudo da Fogo na Seda em um só lugar
             </h1>
-            <p className="animate-fade-up-delay-2 mt-4 max-w-md text-base text-muted md:text-lg">
+            <p className="hero-lede animate-fade-up-delay-2">
               Tabacaria, eletrônicos 18+, perfumes árabes e a área de lazer com
               espetinhos e bebidas.
             </p>
             <div className="animate-fade-up-delay-2 mt-8 flex flex-wrap gap-3">
               <a
                 href="#departamentos"
-                className="btn-gold-pulse rounded-[var(--radius-sm)] bg-gold px-5 py-3 text-sm font-bold text-black hover:bg-gold-bright"
+                className="btn-gold-pulse rounded-[var(--radius-sm)] bg-gold px-5 py-3 text-sm font-bold text-black transition hover:bg-gold-bright"
               >
                 Ver departamentos
               </a>
               <Link
                 href="/categoria/lazer"
-                className="rounded-[var(--radius-sm)] border border-gold/70 px-5 py-3 text-sm font-semibold text-gold hover:bg-gold-glow"
+                className="rounded-[var(--radius-sm)] border border-gold/70 px-5 py-3 text-sm font-semibold text-gold transition hover:bg-gold-glow"
               >
                 Cardápio de lazer
               </Link>
@@ -67,13 +67,9 @@ export default function HomePage() {
 
       <section id="departamentos" className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-16">
         <div className="mb-8 max-w-xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">
-            Tabacaria
-          </p>
-          <h2 className="mt-2 font-display text-2xl font-bold text-ink md:text-3xl">
-            Nossos departamentos
-          </h2>
-          <p className="mt-2 text-muted">
+          <p className="section-label">Tabacaria</p>
+          <h2 className="section-title">Nossos departamentos</h2>
+          <p className="section-lede">
             Explore a loja completa — começando pela tabacaria e especialidades.
           </p>
         </div>
@@ -86,17 +82,14 @@ export default function HomePage() {
 
       <section id="destaques" className="border-t border-border-soft bg-bg-elevated">
         <div className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-16">
-          <div className="mb-8 flex items-end justify-between gap-4">
-            <div>
-              <h2 className="font-display text-2xl font-bold text-ink md:text-3xl">
-                Destaques da semana
-              </h2>
-              <p className="mt-2 text-muted">Seleção em alta na Fogo na Seda.</p>
-            </div>
+          <div className="mb-8">
+            <p className="section-label">Seleção</p>
+            <h2 className="section-title">Destaques da semana</h2>
+            <p className="section-lede">Seleção em alta na Fogo na Seda.</p>
           </div>
-          <div className="scrollbar-hide -mx-4 flex gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
+          <div className="carousel-rail scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0">
             {highlights.slice(0, 4).map((p) => (
-              <div key={p.id} className="w-[70%] shrink-0 sm:w-[45%] md:w-auto">
+              <div key={p.id}>
                 <ProductCard product={p} variant="highlight" />
               </div>
             ))}
@@ -106,20 +99,16 @@ export default function HomePage() {
 
       <section id="lazer" className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-16">
         <div className="mb-8 max-w-xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">
-            Área de lazer
-          </p>
-          <h2 className="mt-2 font-display text-2xl font-bold text-ink md:text-3xl">
-            Espetinhos & Bebidas
-          </h2>
-          <p className="mt-2 text-muted">
+          <p className="section-label">Área de lazer</p>
+          <h2 className="section-title">Espetinhos & Bebidas</h2>
+          <p className="section-lede">
             Cardápio quente e bebidas geladas — peça para entrega ou retirada.
           </p>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <DepartmentCard department={lazerDept} index={0} />
           <div className="flex flex-col justify-center rounded-[var(--radius)] border border-border-soft bg-surface p-6 md:p-8">
-            <h3 className="font-display text-xl font-bold text-ink">
+            <h3 className="font-display text-xl font-bold tracking-tight text-ink">
               Peça pelo app
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -128,7 +117,7 @@ export default function HomePage() {
             </p>
             <Link
               href="/categoria/lazer"
-              className="mt-6 inline-flex w-fit rounded-[var(--radius-sm)] bg-gold px-5 py-3 text-sm font-bold text-black hover:bg-gold-bright"
+              className="mt-6 inline-flex w-fit rounded-[var(--radius-sm)] bg-gold px-5 py-3 text-sm font-bold text-black transition hover:bg-gold-bright"
             >
               Abrir cardápio ›
             </Link>
