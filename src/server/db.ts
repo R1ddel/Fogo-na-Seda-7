@@ -213,6 +213,14 @@ function ensureSchema(db: Database.Database) {
       expires_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS store_settings (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      pix_key TEXT NOT NULL DEFAULT '',
+      pix_receiver_name TEXT NOT NULL DEFAULT '',
+      pix_city TEXT NOT NULL DEFAULT '',
+      updated_at TEXT NOT NULL
+    );
+
     CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
     CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
     CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
@@ -297,6 +305,99 @@ function ensureSchema(db: Database.Database) {
     `CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at)`,
   );
   db.exec(`CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status)`);
+
+  ensureStoreSettings(db);
+}
+
+/** Defaults confirmed by the owner — editable in Gestão → Financeiro. */
+export const DEFAULT_PIX_SETTINGS = {
+  pixKey: "06680696518",
+  pixReceiverName: "Iago Pinto Teles",
+  pixCity: "Salvador",
+} as const;
+
+export type StoreSettings = {
+  pixKey: string;
+  pixReceiverName: string;
+  pixCity: string;
+  updatedAt: string;
+};
+
+function ensureStoreSettings(db: Database.Database) {
+  const row = db
+    .prepare(`SELECT id FROM store_settings WHERE id = 1`)
+    .get() as { id: number } | undefined;
+  if (row) return;
+  db.prepare(
+    `INSERT INTO store_settings (id, pix_key, pix_receiver_name, pix_city, updated_at)
+     VALUES (1, ?, ?, ?, ?)`,
+  ).run(
+    DEFAULT_PIX_SETTINGS.pixKey,
+    DEFAULT_PIX_SETTINGS.pixReceiverName,
+    DEFAULT_PIX_SETTINGS.pixCity,
+    new Date().toISOString(),
+  );
+}
+
+function applyPixDefaults(settings: StoreSettings): StoreSettings {
+  return {
+    pixKey: settings.pixKey.trim() || DEFAULT_PIX_SETTINGS.pixKey,
+    pixReceiverName:
+      settings.pixReceiverName.trim() || DEFAULT_PIX_SETTINGS.pixReceiverName,
+    pixCity: settings.pixCity.trim() || DEFAULT_PIX_SETTINGS.pixCity,
+    updatedAt: settings.updatedAt,
+  };
+}
+
+export function getStoreSettings(): StoreSettings {
+  const db = getDb();
+  ensureStoreSettings(db);
+  const row = db
+    .prepare(
+      `SELECT pix_key, pix_receiver_name, pix_city, updated_at
+       FROM store_settings WHERE id = 1`,
+    )
+    .get() as
+    | {
+        pix_key: string;
+        pix_receiver_name: string;
+        pix_city: string;
+        updated_at: string;
+      }
+    | undefined;
+  return applyPixDefaults({
+    pixKey: row?.pix_key ?? "",
+    pixReceiverName: row?.pix_receiver_name ?? "",
+    pixCity: row?.pix_city ?? "",
+    updatedAt: row?.updated_at ?? new Date().toISOString(),
+  });
+}
+
+export function updateStoreSettings(patch: {
+  pixKey?: string;
+  pixReceiverName?: string;
+  pixCity?: string;
+}): StoreSettings {
+  const db = getDb();
+  ensureStoreSettings(db);
+  const current = getStoreSettings();
+  const next = {
+    pixKey:
+      patch.pixKey !== undefined ? patch.pixKey.trim() : current.pixKey,
+    pixReceiverName:
+      patch.pixReceiverName !== undefined
+        ? patch.pixReceiverName.trim()
+        : current.pixReceiverName,
+    pixCity:
+      patch.pixCity !== undefined ? patch.pixCity.trim() : current.pixCity,
+    updatedAt: new Date().toISOString(),
+  };
+  db.prepare(
+    `UPDATE store_settings
+     SET pix_key = ?, pix_receiver_name = ?, pix_city = ?, updated_at = ?
+     WHERE id = 1`,
+  ).run(next.pixKey, next.pixReceiverName, next.pixCity, next.updatedAt);
+  return applyPixDefaults(next);
 }
 
 export function getDb() {

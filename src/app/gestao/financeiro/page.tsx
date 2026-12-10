@@ -29,6 +29,12 @@ type Payload = {
   }[];
 };
 
+type PixSettings = {
+  pixKey: string;
+  pixReceiverName: string;
+  pixCity: string;
+};
+
 const CATEGORIES = [
   { value: "geral", label: "Geral" },
   { value: "compra", label: "Compra" },
@@ -43,6 +49,13 @@ export default function GestaoFinanceiroPage() {
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("geral");
+  const [pixForm, setPixForm] = useState<PixSettings>({
+    pixKey: "",
+    pixReceiverName: "",
+    pixCity: "",
+  });
+  const [pixStatus, setPixStatus] = useState("");
+  const [pixSaving, setPixSaving] = useState(false);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/gestao/financeiro?days=30", {
@@ -52,9 +65,51 @@ export default function GestaoFinanceiroPage() {
     setData((await res.json()) as Payload);
   }, []);
 
+  const loadPix = useCallback(async () => {
+    const res = await fetch("/api/gestao/pix", { cache: "no-store" });
+    if (!res.ok) return;
+    const json = (await res.json()) as { settings?: PixSettings };
+    if (json.settings) {
+      setPixForm({
+        pixKey: json.settings.pixKey,
+        pixReceiverName: json.settings.pixReceiverName,
+        pixCity: json.settings.pixCity,
+      });
+    }
+  }, []);
+
   useEffect(() => {
     void load();
-  }, [load]);
+    void loadPix();
+  }, [load, loadPix]);
+
+  async function savePix(e: React.FormEvent) {
+    e.preventDefault();
+    setPixSaving(true);
+    setPixStatus("");
+    try {
+      const res = await fetch("/api/gestao/pix", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(pixForm),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        settings?: PixSettings;
+      };
+      if (!res.ok || !json.ok) {
+        setPixStatus(json.error || "Não foi possível salvar.");
+        return;
+      }
+      if (json.settings) setPixForm(json.settings);
+      setPixStatus("Chave PIX salva. Os próximos pedidos usam estes dados.");
+    } catch {
+      setPixStatus("Falha de conexão ao salvar.");
+    } finally {
+      setPixSaving(false);
+    }
+  }
 
   async function addExpense(e: React.FormEvent) {
     e.preventDefault();
@@ -93,6 +148,81 @@ export default function GestaoFinanceiroPage() {
       title="Financeiro"
       subtitle="Entradas dos pedidos e saídas manuais / importadas"
     >
+      <section className="gestao-fin-panel">
+        <div className="gestao-fin-panel-head">
+          <span className="gestao-icon-box">
+            <Icons.wallet />
+          </span>
+          <div>
+            <h2>PIX do estabelecimento</h2>
+            <p>
+              Chave estática usada no checkout da loja (QR + copia e cola). Sem
+              gateway — o cliente paga direto na sua conta.
+            </p>
+          </div>
+        </div>
+        <form
+          onSubmit={(e) => void savePix(e)}
+          className="gestao-fin-form"
+        >
+          <div className="gestao-fin-field">
+            <label htmlFor="pix-key">Chave PIX</label>
+            <input
+              id="pix-key"
+              value={pixForm.pixKey}
+              onChange={(e) =>
+                setPixForm((f) => ({ ...f, pixKey: e.target.value }))
+              }
+              placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória"
+              required
+            />
+          </div>
+          <div className="gestao-fin-form-row">
+            <div className="gestao-fin-field">
+              <label htmlFor="pix-name">Nome do recebedor</label>
+              <input
+                id="pix-name"
+                value={pixForm.pixReceiverName}
+                onChange={(e) =>
+                  setPixForm((f) => ({
+                    ...f,
+                    pixReceiverName: e.target.value,
+                  }))
+                }
+                placeholder="Como aparece no app do banco"
+                required
+              />
+            </div>
+            <div className="gestao-fin-field">
+              <label htmlFor="pix-city">Cidade (EMV)</label>
+              <input
+                id="pix-city"
+                value={pixForm.pixCity}
+                onChange={(e) =>
+                  setPixForm((f) => ({ ...f, pixCity: e.target.value }))
+                }
+                placeholder="Ex.: Salvador"
+                maxLength={15}
+              />
+            </div>
+          </div>
+          <button
+            type="submit"
+            className="gestao-fin-submit"
+            disabled={pixSaving}
+          >
+            {pixSaving ? "Salvando…" : "Salvar chave PIX"}
+          </button>
+          {pixStatus ? (
+            <p className="gestao-fin-panel-head" style={{ margin: 0 }}>
+              <span style={{ color: "var(--gestao-muted)", fontSize: 13 }}>
+                {pixStatus}
+              </span>
+            </p>
+          ) : null}
+        </form>
+      </section>
+
       <div className="gestao-fin-kpis">
         <div className="gestao-fin-kpi is-income">
           <div className="gestao-fin-kpi-top">

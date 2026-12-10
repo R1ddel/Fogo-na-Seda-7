@@ -5,15 +5,11 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useLayoutEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
-import type { Product } from "@/data/products";
-import { useAuth } from "@/context/AuthContext";
-import { useCatalog } from "@/context/CatalogContext";
+import { getProduct, type Product } from "@/data/products";
 
 export type CartItem = {
   productId: string;
@@ -31,7 +27,7 @@ type CartContextValue = {
     productId: string,
     quantity?: number,
     note?: string,
-  ) => Promise<void>;
+  ) => Promise<void> | void;
   setQuantity: (productId: string, quantity: number) => void;
   removeItem: (productId: string) => void;
   clear: () => void;
@@ -40,7 +36,8 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | null>(null);
 const GUEST_CART_KEY = "fogo-na-seda-cart-v1";
-const DELIVERY_FEE = 5;
+/** Motoboy is paid by the owner outside the app — never charge delivery in checkout. */
+const DELIVERY_FEE = 0;
 
 function readGuestCart(): CartItem[] {
   if (typeof window === "undefined") return [];
@@ -62,86 +59,25 @@ function writeGuestCart(items: CartItem[]) {
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const { ready, user, serverCart } = useAuth();
-  const { getProduct } = useCatalog();
   const [items, setItems] = useState<CartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
-  const lastUserId = useRef<string | null>(null);
-  const skipNextPersist = useRef(false);
-  const itemsRef = useRef<CartItem[]>(items);
-  itemsRef.current = items;
 
-  // Load guest cache before paint (same on server/client initial state = []).
-  useLayoutEffect(() => {
-    const fromLs = readGuestCart();
-    if (!fromLs.length) return;
-    skipNextPersist.current = true;
-    itemsRef.current = fromLs;
-    setItems(fromLs);
+  useEffect(() => {
+    setItems(readGuestCart());
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
-    if (!ready) return;
-
-    if (user) {
-      if (lastUserId.current !== user.id) {
-        skipNextPersist.current = true;
-        const fromServer = serverCart ?? [];
-        // Keep guest-cache items if server cart has not caught up yet.
-        const fallback = readGuestCart();
-        setItems(fromServer.length ? fromServer : fallback);
-        lastUserId.current = user.id;
-      } else if (serverCart && lastUserId.current === user.id && !hydrated) {
-        skipNextPersist.current = true;
-        const fallback = readGuestCart();
-        setItems(serverCart.length ? serverCart : fallback);
-      }
-      setHydrated(true);
-      return;
-    }
-
-    // Guest
-    if (lastUserId.current !== null) {
-      // Just logged out — restore guest cache.
-      skipNextPersist.current = true;
-      setItems(readGuestCart());
-      lastUserId.current = null;
-    } else if (!hydrated) {
-      const fromLs = readGuestCart();
-      skipNextPersist.current = true;
-      // Never clobber newer in-memory adds that beat hydration.
-      setItems((prev) => (prev.length > 0 ? prev : fromLs));
-    }
-    setHydrated(true);
-  }, [ready, user, serverCart, hydrated]);
-
-  useEffect(() => {
-    if (!hydrated || !ready) return;
-    if (skipNextPersist.current) {
-      skipNextPersist.current = false;
-      return;
-    }
-
-    if (user) {
-      void fetch("/api/user/cart", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({ items }),
-      });
-      writeGuestCart(items);
-      return;
-    }
-
+    if (!hydrated) return;
     writeGuestCart(items);
-  }, [items, hydrated, ready, user]);
+  }, [items, hydrated]);
 
   const addItem = useCallback(
-    async (productId: string, quantity = 1, note?: string) => {
-      const prev = itemsRef.current;
-      const existing = prev.find((i) => i.productId === productId);
-      const next = existing
-        ? prev.map((i) =>
+    (productId: string, quantity = 1, note?: string) => {
+      setItems((prev) => {
+        const existing = prev.find((i) => i.productId === productId);
+        if (existing) {
+          return prev.map((i) =>
             i.productId === productId
               ? {
                   ...i,
@@ -149,26 +85,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
                   note: note ?? i.note,
                 }
               : i,
-          )
-        : [...prev, { productId, quantity, note }];
-      itemsRef.current = next;
-      // Sync persist so hard navigation still shows the item.
-      writeGuestCart(next);
-      if (user) {
-        try {
-          await fetch("/api/user/cart", {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            credentials: "same-origin",
-            body: JSON.stringify({ items: next }),
-          });
-        } catch {
-          /* guest cache already written */
+          );
         }
-      }
-      setItems(next);
+        return [...prev, { productId, quantity, note }];
+      });
     },
-    [user],
+    [],
   );
 
   const setQuantity = useCallback((productId: string, quantity: number) => {
@@ -193,7 +115,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (!item || !product) return null;
       return { product, item };
     },
-    [items, getProduct],
+    [items],
   );
 
   const { count, subtotal } = useMemo(() => {
@@ -206,7 +128,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       s += product.price * item.quantity;
     }
     return { count: c, subtotal: s };
-  }, [items, getProduct]);
+  }, [items]);
 
   const deliveryFee = items.length > 0 ? DELIVERY_FEE : 0;
   const total = subtotal + deliveryFee;
