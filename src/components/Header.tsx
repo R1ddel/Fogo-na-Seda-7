@@ -1,17 +1,52 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
+import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 
-const nav = [
-  { href: "/", label: "Início" },
-  { href: "/#departamentos", label: "Produtos" },
-  { href: "/#destaques", label: "Ofertas" },
-  { href: "/#loja", label: "A loja" },
+type NavItem = {
+  href: string;
+  label: string;
+  /** Which routes / home hashes light this item up. */
+  isActive: (pathname: string, hash: string) => boolean;
+};
+
+const nav: NavItem[] = [
+  {
+    href: "/",
+    label: "Início",
+    isActive: (pathname, hash) =>
+      pathname === "/" && (!hash || hash === "#" || hash === "#top"),
+  },
+  {
+    href: "/#departamentos",
+    label: "Produtos",
+    isActive: (pathname, hash) =>
+      pathname.startsWith("/categoria") ||
+      pathname.startsWith("/produto") ||
+      (pathname === "/" && hash === "#departamentos"),
+  },
+  {
+    href: "/#destaques",
+    label: "Ofertas",
+    isActive: (pathname, hash) =>
+      pathname === "/" && hash === "#destaques",
+  },
+  {
+    href: "/#loja",
+    label: "A loja",
+    isActive: (pathname, hash) => pathname === "/" && hash === "#loja",
+  },
 ];
+
+function navLinkClass(active: boolean) {
+  return active
+    ? "gold-underline font-semibold text-gold"
+    : "text-muted hover:text-ink";
+}
 
 export function Header({
   showSearch = false,
@@ -23,8 +58,18 @@ export function Header({
   searchValue?: string;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { count } = useCart();
+  const { ready, user, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const [hash, setHash] = useState("");
+
+  useEffect(() => {
+    const read = () => setHash(window.location.hash || "");
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [pathname]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border-soft bg-bg/90 backdrop-blur-md">
@@ -42,19 +87,18 @@ export function Header({
 
         <nav className="ml-4 hidden items-center gap-6 md:flex">
           {nav.map((item) => {
-            const active =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href.replace("/#", "/"));
+            const active = item.isActive(pathname, hash);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`text-sm transition-colors ${
-                  active
-                    ? "gold-underline font-semibold text-gold"
-                    : "text-muted hover:text-ink"
-                }`}
+                onClick={() => {
+                  const nextHash = item.href.includes("#")
+                    ? `#${item.href.split("#")[1]}`
+                    : "";
+                  setHash(nextHash);
+                }}
+                className={`text-sm transition-colors ${navLinkClass(active)}`}
               >
                 {item.label}
               </Link>
@@ -62,7 +106,7 @@ export function Header({
           })}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 md:gap-3">
+        <div className="ml-auto flex items-center gap-1.5 md:gap-3">
           {showSearch && (
             <label className="relative hidden w-56 lg:block xl:w-72">
               <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">
@@ -78,34 +122,85 @@ export function Header({
             </label>
           )}
 
-          <Link
+          {ready && user ? (
+            <div className="flex items-center gap-1">
+              <Link
+                href="/conta"
+                className={`rounded-lg px-2.5 py-2 text-sm transition-colors hover:bg-surface ${
+                  pathname.startsWith("/conta")
+                    ? "font-semibold text-gold"
+                    : "text-muted hover:text-ink"
+                }`}
+              >
+                Minha conta
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  void logout().then(() => {
+                    window.location.assign("/");
+                  });
+                }}
+                className="hidden rounded-lg px-2.5 py-2 text-sm text-muted transition-colors hover:bg-surface hover:text-gold sm:inline-flex"
+              >
+                Sair
+              </button>
+            </div>
+          ) : ready ? (
+            <Link
+              href="/entrar"
+              className={`inline-flex rounded-lg px-2.5 py-2 text-sm transition-colors hover:bg-surface ${
+                pathname.startsWith("/entrar") || pathname.startsWith("/criar-conta")
+                  ? "font-semibold text-gold"
+                  : "text-muted hover:text-ink"
+              }`}
+            >
+              Entrar
+            </Link>
+          ) : null}
+
+          <a
             href="/carrinho"
-            className="relative rounded-lg p-2 text-gold transition-colors hover:bg-surface"
+            className="relative z-10 rounded-lg p-2 text-gold transition-colors hover:bg-surface"
             aria-label={`Carrinho com ${count} itens`}
+            onClick={(e) => {
+              // Hard navigation — soft Link routing can stall and look like a no-op.
+              e.preventDefault();
+              window.location.assign("/carrinho");
+            }}
           >
             <CartIcon />
             {count > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold text-black">
+              <span className="pointer-events-none absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold text-black">
                 {count}
               </span>
             )}
-          </Link>
+          </a>
         </div>
       </div>
 
       {open && (
         <div className="border-t border-border-soft bg-bg-elevated px-4 py-3 md:hidden">
           <nav className="flex flex-col gap-1">
-            {nav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm text-ink hover:bg-surface"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {nav.map((item) => {
+              const active = item.isActive(pathname, hash);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => {
+                    const nextHash = item.href.includes("#")
+                      ? `#${item.href.split("#")[1]}`
+                      : "";
+                    setHash(nextHash);
+                    setOpen(false);
+                  }}
+                  className={`rounded-lg px-3 py-2.5 text-sm hover:bg-surface ${navLinkClass(active)}`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
             <Link
               href="/categoria/lazer"
               onClick={() => setOpen(false)}
@@ -113,6 +208,35 @@ export function Header({
             >
               Cardápio · Espetinhos
             </Link>
+            {ready && user ? (
+              <>
+                <Link
+                  href="/conta"
+                  onClick={() => setOpen(false)}
+                  className="rounded-lg px-3 py-2.5 text-sm text-ink hover:bg-surface"
+                >
+                  Minha conta
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    void logout().then(() => router.push("/"));
+                  }}
+                  className="rounded-lg px-3 py-2.5 text-left text-sm text-muted hover:bg-surface hover:text-gold"
+                >
+                  Sair
+                </button>
+              </>
+            ) : (
+              <Link
+                href="/entrar"
+                onClick={() => setOpen(false)}
+                className="rounded-lg px-3 py-2.5 text-sm text-gold hover:bg-surface"
+              >
+                Entrar
+              </Link>
+            )}
           </nav>
         </div>
       )}

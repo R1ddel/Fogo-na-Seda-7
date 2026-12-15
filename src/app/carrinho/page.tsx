@@ -5,9 +5,11 @@ import { Header } from "@/components/Header";
 import { ProductPhoto } from "@/components/ProductPhoto";
 import { QuantitySelector } from "@/components/QuantitySelector";
 import { useCart } from "@/context/CartContext";
-import { formatBRL, getProduct } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
+import { formatBRL } from "@/data/products";
 
 export default function CartPage() {
+  const { getProduct } = useCatalog();
   const {
     items,
     subtotal,
@@ -114,7 +116,7 @@ export default function CartPage() {
                 </div>
                 <div className="flex justify-between text-muted">
                   <dt>Entrega</dt>
-                  <dd>{formatBRL(deliveryFee)}</dd>
+                  <dd>{deliveryFee > 0 ? formatBRL(deliveryFee) : "Grátis"}</dd>
                 </div>
                 <div className="flex justify-between border-t border-border-soft pt-2 text-base font-bold">
                   <dt className="text-ink">Total</dt>

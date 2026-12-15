@@ -2,21 +2,34 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import QRCode from "qrcode";
 import { Header } from "@/components/Header";
 import { useCart } from "@/context/CartContext";
-import { formatBRL } from "@/data/products";
+import { formatBRL, getProduct } from "@/data/products";
 
 type Fulfillment = "entrega" | "retirada";
 type Payment = "pix" | "cartao" | "dinheiro";
 
+type PixInfo = {
+  payload: string;
+  amount: number;
+  receiverName: string;
+  city: string;
+};
+
 export default function CheckoutPage() {
   const router = useRouter();
-  const { count, total, clear, items } = useCart();
+  const { count, subtotal, total, clear, items } = useCart();
   const [step] = useState(1);
   const [fulfillment, setFulfillment] = useState<Fulfillment>("entrega");
   const [payment, setPayment] = useState<Payment>("pix");
   const [done, setDone] = useState(false);
+  const [pix, setPix] = useState<PixInfo | null>(null);
+  const [qrDataUrl, setQrDataUrl] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     name: "",
     whatsapp: "",
@@ -25,7 +38,26 @@ export default function CheckoutPage() {
     complement: "",
   });
 
-  if (items.length === 0 && !done) {
+  useEffect(() => {
+    if (!pix?.payload) {
+      setQrDataUrl("");
+      return;
+    }
+    let cancelled = false;
+    void QRCode.toDataURL(pix.payload, {
+      width: 240,
+      margin: 2,
+      color: { dark: "#000000", light: "#ffffff" },
+      errorCorrectionLevel: "M",
+    }).then((url) => {
+      if (!cancelled) setQrDataUrl(url);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [pix?.payload]);
+
+  if (items.length === 0 && !done && !pix) {
     return (
       <div className="min-h-dvh bg-bg">
         <Header />
@@ -35,6 +67,92 @@ export default function CheckoutPage() {
             Voltar à loja
           </Link>
         </div>
+      </div>
+    );
+  }
+
+  if (pix) {
+    return (
+      <div className="min-h-dvh bg-bg pb-28">
+        <Header />
+        <main className="mx-auto max-w-md px-4 pt-6 md:px-6">
+          <h1 className="font-display text-2xl font-extrabold text-ink">
+            Pague com PIX
+          </h1>
+          <p className="mt-2 text-sm text-muted">
+            O valor vai direto para a conta do estabelecimento. Sem taxa de
+            entrega no app.
+          </p>
+
+          <div className="mt-6 rounded-[var(--radius)] border border-border-soft bg-surface p-4 text-center">
+            <p className="text-xs uppercase tracking-wide text-muted">
+              Valor dos produtos
+            </p>
+            <p className="mt-1 font-display text-3xl font-extrabold text-gold">
+              {formatBRL(pix.amount)}
+            </p>
+            <p className="mt-2 text-xs text-muted">
+              Recebedor: {pix.receiverName}
+            </p>
+          </div>
+
+          <div className="mt-6 flex flex-col items-center rounded-[var(--radius)] border border-border-soft bg-white p-4">
+            {qrDataUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={qrDataUrl}
+                alt="QR Code PIX"
+                width={240}
+                height={240}
+                className="h-60 w-60"
+              />
+            ) : (
+              <div className="flex h-60 w-60 items-center justify-center text-sm text-muted">
+                Gerando QR…
+              </div>
+            )}
+            <p className="mt-3 text-center text-xs text-black/70">
+              Escaneie com o app do seu banco
+            </p>
+          </div>
+
+          <section className="mt-6">
+            <h2 className="text-sm font-semibold text-ink">
+              PIX copia e cola
+            </h2>
+            <textarea
+              readOnly
+              value={pix.payload}
+              rows={4}
+              className="mt-2 w-full resize-none rounded-[var(--radius-sm)] border border-border bg-surface p-3 font-mono text-[11px] leading-relaxed text-ink"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                void navigator.clipboard.writeText(pix.payload).then(() => {
+                  setCopied(true);
+                  window.setTimeout(() => setCopied(false), 2000);
+                });
+              }}
+              className="mt-3 w-full rounded-[var(--radius-sm)] bg-gold py-3.5 text-sm font-bold text-black hover:bg-gold-bright"
+            >
+              {copied ? "Código copiado!" : "Copiar código PIX"}
+            </button>
+          </section>
+
+          <p className="mt-6 text-center text-xs text-muted">
+            Depois de pagar, a loja confirma o pedido. Frete do motoboy não entra
+            neste valor.
+          </p>
+
+          <button
+            type="button"
+            onClick={() => router.push("/")}
+            className="mt-6 w-full rounded-[var(--radius-sm)] border border-gold/50 py-3 text-sm font-semibold text-gold"
+          >
+            Voltar ao início
+          </button>
+        </main>
       </div>
     );
   }
@@ -70,6 +188,63 @@ export default function CheckoutPage() {
     (key: keyof typeof form) =>
     (e: React.ChangeEvent<HTMLInputElement>) =>
       setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  async function confirmOrder() {
+    setSubmitting(true);
+    setError("");
+    try {
+      const payload = {
+        total: subtotal,
+        itemCount: count,
+        fulfillment,
+        payment,
+        clearCart: true,
+        customerName: form.name,
+        customerWhatsapp: form.whatsapp,
+        customerStreet: form.street,
+        customerNeighborhood: form.neighborhood,
+        customerComplement: form.complement,
+        items: items.map((item) => {
+          const product = getProduct(item.productId);
+          return {
+            productId: item.productId,
+            quantity: item.quantity,
+            name: product?.name ?? item.productId,
+            price: product?.price ?? 0,
+          };
+        }),
+      };
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        warning?: string;
+        pix?: PixInfo | null;
+      };
+      if (!data.ok) {
+        setError(data.error || "Não foi possível registrar o pedido.");
+        return;
+      }
+      clear();
+      if (payment === "pix" && data.pix?.payload) {
+        setPix(data.pix);
+        return;
+      }
+      if (payment === "pix" && data.warning) {
+        setError(data.warning);
+      }
+      setDone(true);
+    } catch {
+      setError("Falha de conexão ao confirmar o pedido.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <div className="min-h-dvh bg-bg pb-28">
@@ -205,11 +380,17 @@ export default function CheckoutPage() {
               );
             })}
           </div>
+          {payment === "pix" ? (
+            <p className="mt-3 text-xs text-muted">
+              No próximo passo você verá o QR Code e o código copia e cola. O
+              pagamento cai na conta do estabelecimento (sem frete no valor).
+            </p>
+          ) : null}
         </section>
 
         <div className="mt-8 flex items-center justify-between rounded-[var(--radius)] border border-border-soft bg-surface px-4 py-3 text-sm">
           <span className="text-muted">
-            {count} {count === 1 ? "item" : "itens"}
+            {count} {count === 1 ? "item" : "itens"} · sem taxa de entrega
           </span>
           <span className="font-bold text-gold">{formatBRL(total)}</span>
         </div>
@@ -217,15 +398,20 @@ export default function CheckoutPage() {
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border-soft bg-bg/95 backdrop-blur-md">
         <div className="mx-auto max-w-2xl px-4 py-3 md:px-6">
+          {error ? (
+            <p className="mb-2 text-center text-xs text-danger">{error}</p>
+          ) : null}
           <button
             type="button"
-            onClick={() => {
-              clear();
-              setDone(true);
-            }}
-            className="w-full rounded-[var(--radius-sm)] bg-gold py-3.5 text-sm font-bold text-black hover:bg-gold-bright"
+            disabled={submitting}
+            onClick={() => void confirmOrder()}
+            className="w-full rounded-[var(--radius-sm)] bg-gold py-3.5 text-sm font-bold text-black hover:bg-gold-bright disabled:opacity-60"
           >
-            Confirmar pedido ›
+            {submitting
+              ? "Enviando…"
+              : payment === "pix"
+                ? "Gerar PIX ›"
+                : "Confirmar pedido ›"}
           </button>
         </div>
       </div>

@@ -12,7 +12,6 @@ export function ProductDetail({ product }: { product: Product }) {
   const { addItem } = useCart();
   const [qty, setQty] = useState(1);
   const [note, setNote] = useState("");
-  const [added, setAdded] = useState(false);
 
   const lineTotal = product.price * qty;
   const backHref = `/categoria/${product.department}`;
@@ -54,11 +53,11 @@ export function ProductDetail({ product }: { product: Product }) {
             <h1 className="font-display text-2xl font-extrabold text-ink md:text-3xl">
               {product.name}
             </h1>
-            {product.ageRestricted && (
-              <span className="rounded-full border border-gold px-2.5 py-1 text-xs font-bold text-gold">
+            {product.ageRestricted ? (
+              <span className="inline-flex items-center gap-2 rounded-full border border-gold px-2.5 py-1 text-xs font-bold text-gold">
                 18+
               </span>
-            )}
+            ) : null}
           </div>
           <p className="mt-2 text-2xl font-bold text-gold">
             {formatBRL(product.price)}
@@ -106,15 +105,14 @@ export function ProductDetail({ product }: { product: Product }) {
           <button
             type="button"
             onClick={() => {
-              addItem(product.id, qty, note.trim() || undefined);
-              setAdded(true);
-              setTimeout(() => setAdded(false), 1600);
+              void (async () => {
+                await addItem(product.id, qty, note.trim() || undefined);
+                window.location.assign("/carrinho");
+              })();
             }}
             className="btn-gold-pulse flex-1 rounded-[var(--radius-sm)] bg-gold py-3.5 text-sm font-bold text-black hover:bg-gold-bright"
           >
-            {added
-              ? "Adicionado ✓"
-              : `Adicionar · ${formatBRL(lineTotal)}`}
+            {`Adicionar · ${formatBRL(lineTotal)}`}
           </button>
         </div>
       </div>

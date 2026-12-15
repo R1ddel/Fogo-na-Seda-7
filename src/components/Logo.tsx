@@ -8,9 +8,21 @@ export function Logo({
   href?: string;
 }) {
   const scale =
-    size === "lg" ? "text-xl md:text-2xl" : size === "sm" ? "text-sm" : "text-base md:text-lg";
+    size === "lg"
+      ? "text-2xl sm:text-3xl md:text-4xl"
+      : size === "sm"
+        ? "text-sm"
+        : "text-base md:text-lg";
   const icon =
-    size === "lg" ? "h-9 w-9" : size === "sm" ? "h-6 w-6" : "h-7 w-7 md:h-8 md:w-8";
+    size === "lg"
+      ? "h-11 w-11 md:h-12 md:w-12"
+      : size === "sm"
+        ? "h-6 w-6"
+        : "h-7 w-7 md:h-8 md:w-8";
+  const tag =
+    size === "lg"
+      ? "text-[11px] md:text-xs tracking-[0.28em]"
+      : "text-[10px] md:text-[11px] tracking-[0.22em]";
 
   return (
     <Link href={href} className="group flex items-center gap-2.5 shrink-0">
@@ -28,7 +40,7 @@ export function Logo({
         >
           FOGO NA SEDA
         </span>
-        <span className="block text-[10px] md:text-[11px] tracking-[0.22em] uppercase text-muted">
+        <span className={`block uppercase text-muted ${tag}`}>
           Tabacaria · Headshop
         </span>
       </span>
