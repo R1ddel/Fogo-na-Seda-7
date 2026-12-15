@@ -2,17 +2,51 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 
-const nav = [
-  { href: "/", label: "Início" },
-  { href: "/#departamentos", label: "Produtos" },
-  { href: "/#destaques", label: "Ofertas" },
-  { href: "/#loja", label: "A loja" },
+type NavItem = {
+  href: string;
+  label: string;
+  /** Which routes / home hashes light this item up. */
+  isActive: (pathname: string, hash: string) => boolean;
+};
+
+const nav: NavItem[] = [
+  {
+    href: "/",
+    label: "Início",
+    isActive: (pathname, hash) =>
+      pathname === "/" && (!hash || hash === "#" || hash === "#top"),
+  },
+  {
+    href: "/#departamentos",
+    label: "Produtos",
+    isActive: (pathname, hash) =>
+      pathname.startsWith("/categoria") ||
+      pathname.startsWith("/produto") ||
+      (pathname === "/" && hash === "#departamentos"),
+  },
+  {
+    href: "/#destaques",
+    label: "Ofertas",
+    isActive: (pathname, hash) =>
+      pathname === "/" && hash === "#destaques",
+  },
+  {
+    href: "/#loja",
+    label: "A loja",
+    isActive: (pathname, hash) => pathname === "/" && hash === "#loja",
+  },
 ];
+
+function navLinkClass(active: boolean) {
+  return active
+    ? "gold-underline font-semibold text-gold"
+    : "text-muted hover:text-ink";
+}
 
 export function Header({
   showSearch = false,
@@ -28,6 +62,14 @@ export function Header({
   const { count } = useCart();
   const { ready, user, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const [hash, setHash] = useState("");
+
+  useEffect(() => {
+    const read = () => setHash(window.location.hash || "");
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [pathname]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border-soft bg-bg/90 backdrop-blur-md">
@@ -45,19 +87,18 @@ export function Header({
 
         <nav className="ml-4 hidden items-center gap-6 md:flex">
           {nav.map((item) => {
-            const active =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href.replace("/#", "/"));
+            const active = item.isActive(pathname, hash);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`text-sm transition-colors ${
-                  active
-                    ? "gold-underline font-semibold text-gold"
-                    : "text-muted hover:text-ink"
-                }`}
+                onClick={() => {
+                  const nextHash = item.href.includes("#")
+                    ? `#${item.href.split("#")[1]}`
+                    : "";
+                  setHash(nextHash);
+                }}
+                className={`text-sm transition-colors ${navLinkClass(active)}`}
               >
                 {item.label}
               </Link>
@@ -141,16 +182,25 @@ export function Header({
       {open && (
         <div className="border-t border-border-soft bg-bg-elevated px-4 py-3 md:hidden">
           <nav className="flex flex-col gap-1">
-            {nav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm text-ink hover:bg-surface"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {nav.map((item) => {
+              const active = item.isActive(pathname, hash);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => {
+                    const nextHash = item.href.includes("#")
+                      ? `#${item.href.split("#")[1]}`
+                      : "";
+                    setHash(nextHash);
+                    setOpen(false);
+                  }}
+                  className={`rounded-lg px-3 py-2.5 text-sm hover:bg-surface ${navLinkClass(active)}`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
             <Link
               href="/categoria/lazer"
               onClick={() => setOpen(false)}
