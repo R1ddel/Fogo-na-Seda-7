@@ -177,7 +177,7 @@ function SearchIcon() {
 
 function UserIcon() {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55">
       <circle cx="12" cy="8" r="3.2" />
       <path d="M5.5 19.2c1.4-3 3.8-4.5 6.5-4.5s5.1 1.5 6.5 4.5" strokeLinecap="round" />
     </svg>
@@ -186,7 +186,7 @@ function UserIcon() {
 
 function CartIcon() {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55">
       <path d="M6 7h15l-1.5 9h-12L6 7z" strokeLinejoin="round" />
       <path d="M6 7 5 4H2" strokeLinecap="round" />
       <circle cx="9" cy="20" r="1.15" fill="currentColor" />
