@@ -962,6 +962,17 @@ select:focus {
   object-position: center;
 }
 
+.home-hero-title-art {
+  position: absolute;
+  left: 1.971%;
+  top: 29.412%;
+  width: 35.485%;
+  height: auto;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
 .home-hero-cta-hit {
   position: absolute;
   overflow: hidden;
