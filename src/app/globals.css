@@ -1008,6 +1008,60 @@ select:focus {
   text-decoration: none;
 }
 
+.home-hero-layer-acessorios .home-hero-kicker {
+  left: 8.4%;
+  top: 16.5%;
+  color: #d4a017;
+  font-size: clamp(10px, 0.92cqw, 15px);
+  font-weight: 600;
+  letter-spacing: 0.38em;
+}
+
+.home-hero-layer-acessorios .home-hero-kicker-line span {
+  width: 6.6cqw;
+  background: #d4a017;
+}
+
+.home-hero-title-acessorios {
+  left: 8.2%;
+  top: 25.4%;
+  font-family: Montserrat, var(--font-montserrat), sans-serif;
+  font-size: clamp(24px, 5.05cqw, 78px);
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: -0.028em;
+  line-height: 0.9;
+}
+
+.home-hero-title-acessorios span {
+  color: #cfcfcf;
+}
+
+.home-hero-title-acessorios .is-gold {
+  color: #f0c000;
+}
+
+.home-hero-lede-acessorios {
+  left: 8.4%;
+  top: 58.4%;
+  max-width: 28%;
+  color: #c4c4c4;
+  font-size: clamp(11px, 0.96cqw, 16px);
+  letter-spacing: 0;
+  line-height: 1.38;
+}
+
+.home-hero-btn-acessorios {
+  left: 8.2%;
+  top: 76.2%;
+  height: clamp(32px, 4.15cqw, 48px);
+  padding: 0 clamp(14px, 1.55cqw, 26px);
+  font-size: clamp(11px, 1.02cqw, 16px);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border-radius: 0.38cqw;
+}
+
 
 .home-hero-dots {
   position: absolute;
@@ -1332,6 +1386,41 @@ select:focus {
   .home-hero-dots button {
     width: 14px;
     height: 3px;
+  }
+
+  .home-hero-layer-acessorios .home-hero-kicker {
+    left: 6.2%;
+    top: 12%;
+    font-size: 7px;
+    letter-spacing: 0.22em;
+  }
+
+  .home-hero-layer-acessorios .home-hero-kicker-line span {
+    width: 18px;
+  }
+
+  .home-hero-title-acessorios {
+    left: 6%;
+    top: 21%;
+    font-size: 20px;
+    letter-spacing: -0.03em;
+  }
+
+  .home-hero-lede-acessorios {
+    left: 6.2%;
+    top: 56%;
+    max-width: 40%;
+    font-size: 7px;
+    line-height: 1.25;
+  }
+
+  .home-hero-btn-acessorios {
+    left: 6%;
+    top: 74%;
+    height: 20px;
+    padding: 0 8px;
+    font-size: 7px;
+    border-radius: 3px;
   }
 
   .home-cats {

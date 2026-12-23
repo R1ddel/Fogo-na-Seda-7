@@ -12,12 +12,11 @@ const SLIDES = [
     height: 820,
   },
   {
-    kind: "raw" as const,
-    src: "/images/home/hero-slide-1-raw.png",
-    alt: "Fogo na Seda",
-    width: 1227,
-    height: 440,
-    cta: { left: "2.28%", top: "77.05%", width: "18.42%", height: "13.18%" },
+    kind: "acessorios" as const,
+    src: "/images/home/hero-slide-2-acessorios.png",
+    alt: "Acessórios Fogo na Seda",
+    width: 2132,
+    height: 738,
   },
 ];
 
@@ -129,21 +128,31 @@ export function HomeHeroCarousel() {
             </ul>
           </div>
         ) : (
-          <>
-            <div className="home-hero-raw-title-cover" aria-hidden />
-            <p className="home-hero-title home-hero-title-raw-moved">
+          <div className="home-hero-layer home-hero-layer-acessorios">
+            <p className="home-hero-kicker home-hero-kicker-line">
+              TABACARIA
+              <span aria-hidden />
+            </p>
+            <p className="home-hero-title home-hero-title-acessorios">
               <span>TUDO PARA</span>
-              <span className="is-gold">O SEU ROLÊ</span>
+              <span>
+                O SEU <span className="is-gold">ROLÊ</span>
+              </span>
+            </p>
+            <p className="home-hero-lede home-hero-lede-acessorios">
+              Sedas, piteiras, bongs, isqueiros, vapes
+              <br />
+              e muito mais.
             </p>
             <Link
               href="/categoria/tabacaria"
-              className="home-hero-cta-hit"
-              style={slide.cta}
+              className="home-hero-btn home-hero-btn-gold home-hero-btn-acessorios"
               onClick={guardClick}
             >
-              ver produtos
+              Ver produtos
+              <ArrowIcon />
             </Link>
-          </>
+          </div>
         )}
 
         <div className="home-hero-dots" aria-label="Carrossel">
