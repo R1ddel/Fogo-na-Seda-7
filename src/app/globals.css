@@ -46,6 +46,8 @@
 
 html {
   scroll-behavior: smooth;
+  margin: 0;
+  padding: 0;
 }
 
 body {
@@ -56,6 +58,8 @@ body {
   line-height: 1.55;
   letter-spacing: -0.011em;
   min-height: 100dvh;
+  margin: 0;
+  padding: 0;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -428,6 +432,108 @@ select:focus {
   letter-spacing: 0;
 }
 
+.home-root-bleed {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  background: #050505;
+}
+
+.home-carousel {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+.home-carousel-track {
+  display: flex;
+  width: 100%;
+  transition: transform 280ms ease;
+}
+
+.home-carousel-slide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.home-carousel-slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.home-hitbox {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.home-search-hit input {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 12px 0 36px;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: #f2f2f2;
+  outline: none;
+}
+
+.home-search-hit input::placeholder {
+  color: transparent;
+}
+
+.home-carousel-tabs {
+  position: absolute;
+  left: 50%;
+  bottom: 32.2%;
+  z-index: 4;
+  display: flex;
+  gap: 8px;
+  transform: translateX(-50%);
+}
+
+.home-carousel-tabs button {
+  width: 28px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: #5a5a5a;
+  cursor: pointer;
+}
+
+.home-carousel-tabs button.is-active {
+  background: #e8b000;
+}
+
+.home-carousel-tabs.is-over-slide2 {
+  bottom: 32.8%;
+}
+
+.home-carousel-tabs.is-over-slide2 button {
+  opacity: 0;
+}
+
 .home-sr {
   position: absolute;
   width: 1px;
@@ -484,38 +590,41 @@ select:focus {
 
 .home-nav {
   position: absolute;
-  left: 279px;
+  left: 0;
   top: 0;
-  display: flex;
-  align-items: center;
+  display: block;
   height: 76px;
-  gap: 0;
 }
 
 .home-nav-link {
-  position: relative;
+  position: absolute;
+  top: 31px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  color: #bdbdbd;
+  gap: 5px;
+  color: #c4c4c4;
   font-family: Montserrat, var(--font-montserrat), sans-serif;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0;
+  letter-spacing: -0.01em;
   text-decoration: none;
   line-height: 1;
 }
 
+.home-nav-link:nth-child(1) {
+  left: 280px;
+}
+
 .home-nav-link:nth-child(2) {
-  margin-left: 34px;
+  left: 345px;
 }
 
 .home-nav-link:nth-child(3) {
-  margin-left: 30px;
+  left: 443px;
 }
 
 .home-nav-link:nth-child(4) {
-  margin-left: 34px;
+  left: 542px;
 }
 
 .home-nav-link.is-active {
@@ -527,7 +636,7 @@ select:focus {
   position: absolute;
   left: 2px;
   width: 28px;
-  bottom: -9px;
+  bottom: -8px;
   height: 2px;
   background: #e3c435;
 }
@@ -546,7 +655,7 @@ select:focus {
 .home-search {
   position: absolute;
   left: 627px;
-  top: 21px;
+  top: 20px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -565,13 +674,14 @@ select:focus {
   background: transparent;
   color: #d0d0d0;
   font-family: Montserrat, sans-serif;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
+  letter-spacing: 0;
   outline: none;
 }
 
 .home-search input::placeholder {
-  color: #7a7a7a;
+  color: #6f6f6f;
 }
 
 .home-search input:focus {
@@ -589,13 +699,13 @@ select:focus {
 }
 
 .home-header-tools .home-icon-btn:not(.home-cart-btn) {
-  left: 914px;
-  top: 24px;
+  left: 913px;
+  top: 21px;
 }
 
 .home-cart-btn {
-  left: 958px;
-  top: 23px;
+  left: 961px;
+  top: 24px;
 }
 
 .home-cart-badge {
@@ -750,47 +860,82 @@ select:focus {
 
 .home-cat {
   position: relative;
-  display: flex;
-  align-items: center;
+  display: block;
   height: 68px;
-  padding: 0 18px 0 19px;
-  border: 1px solid #242424;
+  padding: 0;
+  border: 1px solid #2a2a2a;
   border-radius: 10px;
-  background: #0c100c;
-  color: #f5f5f5;
+  background: #121212;
+  color: #f2f2f2;
   text-decoration: none;
 }
 
 .home-cat-icon {
+  position: absolute;
   width: auto;
   height: auto;
-  object-fit: contain;
-  margin-right: 10px;
-  flex: 0 0 auto;
+  object-fit: fill;
 }
 
 .home-cat:nth-child(1) .home-cat-icon {
-  margin-left: 0;
+  left: 18px;
+  top: 8px;
+}
+
+.home-cat:nth-child(2) .home-cat-icon {
+  left: 12px;
+  top: 12px;
+}
+
+.home-cat:nth-child(3) .home-cat-icon {
+  left: 20px;
+  top: 6px;
+}
+
+.home-cat:nth-child(4) .home-cat-icon {
+  left: 20px;
+  top: 8px;
 }
 
 .home-cat-label {
-  flex: 1;
+  position: absolute;
+  top: 27px;
   font-family: Montserrat, sans-serif;
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
+  line-height: 12px;
+}
+
+.home-cat:nth-child(1) .home-cat-label {
+  left: 78px;
+}
+
+.home-cat:nth-child(2) .home-cat-label {
+  left: 81px;
+}
+
+.home-cat:nth-child(3) .home-cat-label {
+  left: 78px;
+}
+
+.home-cat:nth-child(4) .home-cat-label {
+  left: 76px;
 }
 
 .home-cat-arrow {
-  color: #8d8d8d;
-  font-size: 15px;
+  position: absolute;
+  right: 18px;
+  top: 26px;
+  color: #9a9a9a;
+  font-size: 14px;
   line-height: 1;
 }
 
 .home-destaques {
   width: 1024px;
   max-width: 100%;
-  margin: 45px auto 0;
+  margin: 42px auto 0;
   padding: 0 42px 28px 47px;
 }
 
@@ -804,10 +949,10 @@ select:focus {
   margin: 0;
   color: #f0f0f0;
   font-family: Montserrat, sans-serif;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  line-height: 17px;
+  letter-spacing: 0.09em;
+  line-height: 18px;
 }
 
 .home-destaques-head a {
@@ -817,13 +962,19 @@ select:focus {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-decoration: none;
+  margin-right: 0;
 }
 
 .home-destaques-rail {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 20px;
+}
+
+.home-hit {
+  border-color: #2a2a2a;
+  background: #121212;
 }
 
 .home-hit {
@@ -840,6 +991,7 @@ select:focus {
 .home-hit-photo {
   display: block;
   height: 92px;
+  margin-top: 10px;
   background: #121212;
 }
 
