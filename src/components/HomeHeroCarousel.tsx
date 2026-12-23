@@ -5,19 +5,19 @@ import { useRef, useState, type PointerEvent } from "react";
 
 const SLIDES = [
   {
+    kind: "isqueiro" as const,
+    src: "/images/home/hero-bg-isqueiro.png",
+    alt: "Isqueiro Fogo na Seda",
+    width: 1918,
+    height: 820,
+  },
+  {
+    kind: "raw" as const,
     src: "/images/home/hero-slide-1-raw.png",
     alt: "Fogo na Seda",
     width: 1227,
     height: 440,
     cta: { left: "2.28%", top: "77.05%", width: "18.42%", height: "13.18%" },
-  },
-  {
-    src: "/images/home/hero-slide-2-isqueiro.png",
-    alt: "Fogo na Seda",
-    width: 1232,
-    height: 447,
-    cta: { left: "0.08%", top: "69.80%", width: "17.53%", height: "12.53%" },
-    promo: { left: "18.67%", top: "70.92%", width: "13.39%", height: "10.07%" },
   },
 ];
 
@@ -51,6 +51,13 @@ export function HomeHeroCarousel() {
     else if (dx >= 40) go(index - 1);
   }
 
+  function guardClick(e: { preventDefault: () => void }) {
+    if (suppressClick.current) {
+      e.preventDefault();
+      suppressClick.current = false;
+    }
+  }
+
   const slide = SLIDES[index];
 
   return (
@@ -75,45 +82,70 @@ export function HomeHeroCarousel() {
           height={slide.height}
           draggable={false}
         />
-        {index === 0 ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            className="home-hero-title-art"
-            src="/images/home/hero-title-fogo-seda.png"
-            alt=""
-            width={570}
-            height={182}
-            draggable={false}
-          />
-        ) : null}
-        <Link
-          href="/categoria/tabacaria"
-          className="home-hero-cta-hit"
-          style={slide.cta}
-          onClick={(e) => {
-            if (suppressClick.current) {
-              e.preventDefault();
-              suppressClick.current = false;
-            }
-          }}
-        >
-          ver produtos
-        </Link>
-        {"promo" in slide && slide.promo ? (
-          <a
-            href="#destaques"
-            className="home-hero-cta-hit"
-            style={slide.promo}
-            onClick={(e) => {
-              if (suppressClick.current) {
-                e.preventDefault();
-                suppressClick.current = false;
-              }
-            }}
-          >
-            Promoções
-          </a>
-        ) : null}
+
+        {slide.kind === "isqueiro" ? (
+          <div className="home-hero-layer home-hero-layer-isqueiro">
+            <p className="home-hero-kicker home-hero-kicker-line">
+              TABACARIA COMPLETA
+              <span aria-hidden />
+            </p>
+            <p className="home-hero-title home-hero-title-wide">
+              <span>FOGO NA</span>
+              <span className="is-gold">SEDA</span>
+            </p>
+            <p className="home-hero-lede home-hero-lede-plain">
+              Tabacos, sedas, acessórios, essências, narguilés,
+              <br />
+              vapes e muito mais.
+            </p>
+            <div className="home-hero-actions">
+              <Link
+                href="/categoria/tabacaria"
+                className="home-hero-btn home-hero-btn-gold"
+                onClick={guardClick}
+              >
+                <BagIcon />
+                Ver Produtos
+                <ArrowIcon />
+              </Link>
+              <a href="#destaques" className="home-hero-btn home-hero-btn-ghost" onClick={guardClick}>
+                <PercentIcon />
+                Promoções
+              </a>
+            </div>
+            <ul className="home-hero-seals">
+              <li>
+                <CardIcon />
+                Pagamento Seguro
+              </li>
+              <li>
+                <TruckIcon />
+                Entrega Rápida
+              </li>
+              <li>
+                <ShieldIcon />
+                Qualidade Garantida
+              </li>
+            </ul>
+          </div>
+        ) : (
+          <>
+            <div className="home-hero-raw-title-cover" aria-hidden />
+            <p className="home-hero-title home-hero-title-raw-moved">
+              <span>TUDO PARA</span>
+              <span className="is-gold">O SEU ROLÊ</span>
+            </p>
+            <Link
+              href="/categoria/tabacaria"
+              className="home-hero-cta-hit"
+              style={slide.cta}
+              onClick={guardClick}
+            >
+              ver produtos
+            </Link>
+          </>
+        )}
+
         <div className="home-hero-dots" aria-label="Carrossel">
           {SLIDES.map((_, i) => (
             <button
@@ -127,5 +159,84 @@ export function HomeHeroCarousel() {
         </div>
       </div>
     </section>
+  );
+}
+
+function ArrowIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden>
+      <path
+        d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function BagIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden>
+      <path d="M3.2 5.2h9.6l-.7 8H3.9l-.7-8Z" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M6 5.2V4.3a2 2 0 0 1 4 0v.9" fill="none" stroke="currentColor" strokeWidth="1.4" />
+    </svg>
+  );
+}
+
+function PercentIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden>
+      <circle cx="5" cy="5" r="1.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="11" cy="11" r="1.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M12.2 3.8 3.8 12.2" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function CardIcon() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden>
+      <rect x="2.2" y="4.5" width="15.6" height="11" rx="1.6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M2.2 8h15.6" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+function TruckIcon() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden>
+      <path
+        d="M2.5 6h8.2v7.2H2.5zM10.7 8.2h3.4l2.4 2.4v2.6h-5.8V8.2Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <circle cx="6" cy="14.6" r="1.3" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="14.2" cy="14.6" r="1.3" fill="none" stroke="currentColor" strokeWidth="1.4" />
+    </svg>
+  );
+}
+
+function ShieldIcon() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden>
+      <path
+        d="M10 2.6 16.2 5v4.3c0 3.6-2.5 6.2-6.2 7.3-3.7-1.1-6.2-3.7-6.2-7.3V5L10 2.6Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <path
+        d="m7.2 10 1.8 1.8 3.8-3.8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
   );
 }
