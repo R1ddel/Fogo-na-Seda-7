@@ -730,10 +730,10 @@ select:focus {
 
 .home-hero {
   position: relative;
-  width: 1024px;
-  max-width: 100%;
+  width: 100%;
+  max-width: none;
   height: auto;
-  margin: 0 auto;
+  margin: 0;
   overflow: hidden;
   background: #090909;
 }
@@ -835,21 +835,25 @@ select:focus {
 .home-hero-dots {
   position: absolute;
   left: 50%;
-  bottom: 2.4%;
+  bottom: 3.2%;
   z-index: 2;
   display: flex;
-  gap: 10px;
+  gap: 8px;
   transform: translateX(-50%);
 }
 
 .home-hero-dots button {
   width: 22px;
-  height: 14px;
+  height: 4px;
   padding: 0;
   border: 0;
   border-radius: 2px;
-  background: transparent;
+  background: #5a5a5a;
   cursor: pointer;
+}
+
+.home-hero-dots .is-active {
+  background: #e8b000;
 }
 
 .home-cats {

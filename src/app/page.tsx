@@ -1,46 +1,174 @@
 import Link from "next/link";
 import { Header } from "@/components/Header";
-import { HomeHeroCarousel } from "@/components/HomeHeroCarousel";
 import { Logo } from "@/components/Logo";
-import { formatBRL, getHighlights } from "@/data/products";
+import { DepartmentCard } from "@/components/DepartmentCard";
+import { ProductCard } from "@/components/ProductCard";
+import { HomeHeroCarousel } from "@/components/HomeHeroCarousel";
+import { departments, getHighlights } from "@/data/products";
+
+const trust = [
+  { label: "Entrega para toda a região", icon: "truck" },
+  { label: "Pagamento seguro", icon: "shield" },
+  { label: "Produtos selecionados", icon: "star" },
+  { label: "Compra discreta", icon: "lock" },
+] as const;
 
 export default function HomePage() {
-  const highlights = getHighlights().slice(0, 5);
+  const tabacariaDepts = departments.filter((d) => d.slug !== "lazer");
+  const lazerDept = departments.find((d) => d.slug === "lazer")!;
+  const highlights = getHighlights();
 
   return (
-    <div className="home-root">
+    <div className="min-h-dvh bg-bg">
       <Header showSearch />
 
       <HomeHeroCarousel />
 
-      <section id="destaques" className="home-destaques">
-        <div className="home-destaques-head">
-          <h2>DESTAQUES</h2>
-          <Link href="/categoria/tabacaria">
-            VER TODOS <span aria-hidden>→</span>
-          </Link>
+      <section className="border-y border-border-soft bg-bg-elevated">
+        <ul className="grid w-full grid-cols-2 gap-4 px-4 py-5 md:grid-cols-4 md:px-6 md:py-6">
+          {trust.map((t) => (
+            <li key={t.label} className="flex items-center gap-3 text-sm text-muted">
+              <TrustIcon name={t.icon} />
+              <span>{t.label}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="departamentos" className="w-full px-4 py-12 md:px-6 md:py-16">
+        <div className="mb-8 max-w-xl">
+          <p className="section-label">Tabacaria</p>
+          <h2 className="section-title">Nossos departamentos</h2>
+          <p className="section-lede">
+            Explore a loja completa — começando pela tabacaria e especialidades.
+          </p>
         </div>
-        <div className="home-destaques-rail">
-          {highlights.map((p) => (
-            <Link key={p.id} href={`/produto/${p.id}`} className="home-hit">
-              <span className="home-hit-photo">
-                {p.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.image} alt={p.name} />
-                ) : null}
-              </span>
-              <span className="home-hit-name">{p.name}</span>
-              <span className="home-hit-price">{formatBRL(p.price)}</span>
-            </Link>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {tabacariaDepts.map((d, i) => (
+            <DepartmentCard key={d.slug} department={d} index={i} />
           ))}
         </div>
       </section>
 
-      <footer id="loja" className="home-footer">
-        <Logo size="sm" />
-        <p>Tabacos, sedas, bongs e acessórios. Retirada ou entrega.</p>
-        <p>© {new Date().getFullYear()} Fogo na Seda · 18+ onde aplicável</p>
+      <section id="destaques" className="border-t border-border-soft bg-bg-elevated">
+        <div className="w-full px-4 py-12 md:px-6 md:py-16">
+          <div className="mb-8">
+            <p className="section-label">Seleção</p>
+            <h2 className="section-title">Destaques da semana</h2>
+            <p className="section-lede">Seleção em alta na Fogo na Seda.</p>
+          </div>
+          <div className="carousel-rail scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0">
+            {highlights.slice(0, 4).map((p) => (
+              <div key={p.id}>
+                <ProductCard product={p} variant="highlight" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="lazer" className="w-full px-4 py-12 md:px-6 md:py-16">
+        <div className="mb-8 max-w-xl">
+          <p className="section-label">Área de lazer</p>
+          <h2 className="section-title">Espetinhos & Bebidas</h2>
+          <p className="section-lede">
+            Cardápio quente e bebidas geladas — peça para entrega ou retirada.
+          </p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <DepartmentCard department={lazerDept} index={0} />
+          <div className="flex flex-col justify-center rounded-[var(--radius)] border border-border-soft bg-surface p-6 md:p-8">
+            <h3 className="font-display text-xl font-bold tracking-tight text-ink">
+              Peça pelo app
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              Monte seu pedido no cardápio, escolha entrega ou retirada e pague
+              com Pix, cartão na entrega ou dinheiro.
+            </p>
+            <Link
+              href="/categoria/lazer"
+              className="mt-6 inline-flex w-fit rounded-[var(--radius-sm)] bg-gold px-5 py-3 text-sm font-bold text-black transition hover:bg-gold-bright"
+            >
+              Abrir cardápio ›
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <footer id="loja" className="border-t border-border-soft bg-bg-elevated">
+        <div className="flex w-full flex-col gap-6 px-4 py-10 md:flex-row md:items-center md:justify-between md:px-6">
+          <Logo size="sm" />
+          <div className="flex flex-wrap gap-6 text-sm text-muted">
+            <span className="flex items-center gap-2">
+              <ShieldTiny /> Compra segura
+            </span>
+            <span className="flex items-center gap-2">
+              <PinTiny /> Retirada ou entrega
+            </span>
+          </div>
+          <p className="text-xs text-muted">
+            © {new Date().getFullYear()} Fogo na Seda · 18+ onde aplicável
+          </p>
+        </div>
       </footer>
     </div>
+  );
+}
+
+function TrustIcon({ name }: { name: (typeof trust)[number]["icon"] }) {
+  const cls = "h-9 w-9 shrink-0 rounded-full border border-gold/40 bg-gold-glow p-2 text-gold";
+  if (name === "truck") {
+    return (
+      <span className={cls}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M3 7h11v10H3zM14 10h4l3 3v4h-7V10z" />
+          <circle cx="7" cy="18" r="1.5" />
+          <circle cx="17" cy="18" r="1.5" />
+        </svg>
+      </span>
+    );
+  }
+  if (name === "shield") {
+    return (
+      <span className={cls}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" />
+        </svg>
+      </span>
+    );
+  }
+  if (name === "star") {
+    return (
+      <span className={cls}>
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 3l2.4 6.6H21l-5.2 4 2 6.4L12 16.8 6.2 20l2-6.4L3 9.6h6.6L12 3z" />
+        </svg>
+      </span>
+    );
+  }
+  return (
+    <span className={cls}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <rect x="5" y="11" width="14" height="10" rx="2" />
+        <path d="M8 11V8a4 4 0 118 0v3" />
+      </svg>
+    </span>
+  );
+}
+
+function ShieldTiny() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="text-gold">
+      <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" />
+    </svg>
+  );
+}
+
+function PinTiny() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="text-gold">
+      <path d="M12 21s7-5.2 7-11a7 7 0 10-14 0c0 5.8 7 11 7 11z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </svg>
   );
 }
