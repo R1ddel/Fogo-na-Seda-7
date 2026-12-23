@@ -876,7 +876,16 @@ select:focus {
 .home-hero-title-wide {
   left: 2.2%;
   top: 22.4%;
-  font-size: clamp(28px, 5.6cqw, 92px);
+  width: 35.5%;
+  aspect-ratio: 2280 / 728;
+  background: url("/images/home/hero-title-fogo-seda.png") left top / contain no-repeat;
+  font-size: 0;
+  color: transparent;
+}
+
+.home-hero-title-wide span,
+.home-hero-title-wide .is-gold {
+  color: transparent;
 }
 
 .home-hero-lede-plain {
@@ -1264,8 +1273,9 @@ select:focus {
   .home-hero-title-wide {
     left: 3%;
     top: 18%;
-    font-size: 18px;
-    line-height: 0.86;
+    width: 44%;
+    font-size: 0;
+    line-height: 0;
   }
 
   .home-hero-lede-plain {
